@@ -1,4 +1,6 @@
 ---
+import { instagramUrl, naverBookingUrl } from '../data/contact';
+
 const message = {
   title: '울림요가가 정식 오픈했어요',
 };
@@ -16,33 +18,15 @@ const message = {
     </div>
     <section class="opening-hours" aria-labelledby="opening-hours-title">
       <h3 id="opening-hours-title">운영 안내</h3>
-      <p>MON–FRI 13:00–22:00</p>
-      <p>SAT–SUN 15:00–19:00</p>
-      <p>공휴일 휴무</p>
+      <p>월–금 13:00–22:00</p>
+      <p>화·목 오전 요가 <span class="class-start-times">07:00 / 10:00</span></p>
+      <p>토–일 15:00–19:00</p>
+      <p class="opening-hours-note">※ 공휴일은 휴무입니다. 화·목 오전과 토·일에는 예약된 수업 시간에 맞춰 문을 엽니다.</p>
     </section>
 
     <div class="closing-reservation">
-      <button
-        class="closing-reservation-trigger"
-        type="button"
-        aria-expanded="false"
-        aria-controls="closing-reservation-panel"
-      >
-        상담 · 예약 문의 ↗
-      </button>
-
-      <div id="closing-reservation-panel" class="closing-reservation-panel" hidden>
-        <p><strong>예약 페이지를 준비하고 있어요.</strong></p>
-        <p>수업 및 예약 문의는<br />
-          <span lang="en">Instagram DM</span> 또는 <a href="https://naver.me/5HyBanCi" target="_blank" rel="noopener noreferrer">네이버 지도</a>에 표기된 연락처로 문자 남겨주세요.</p>
-        <p>수업 중에는 전화 및 방문 상담이 어려울 수 있습니다.</p>
-        <a
-          lang="en"
-          href="https://www.instagram.com/ullim.yoga/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >@ullim.yoga ↗</a>
-      </div>
+      <a class="closing-reservation-trigger" href={instagramUrl} target="_blank" rel="noopener noreferrer">수업 문의하기 / <span lang="en">INSTAGRAM DM</span> ↗</a>
+      <a class="closing-reservation-trigger" href={naverBookingUrl} target="_blank" rel="noopener noreferrer">수업 예약하기 / 네이버 예약 ↗</a>
     </div>
   </div>
 </section>
@@ -126,7 +110,11 @@ const message = {
   }
 
   .closing-reservation {
-    width: min(64vw, 880px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 24px;
+    width: 100%;
     margin: 18px auto 0;
     text-align: center;
   }
@@ -143,6 +131,8 @@ const message = {
   }
   .opening-hours h3 { margin: 0 0 8px; font-size: inherit; font-weight: 400; }
   .opening-hours p { margin: 0; }
+  .opening-hours .class-start-times { white-space: nowrap; }
+  .opening-hours .opening-hours-note { margin-top: 8px; }
 
   .closing-reservation-trigger {
     padding: 3px 0;
@@ -156,45 +146,6 @@ const message = {
     cursor: pointer;
   }
 
-  .closing-reservation-panel {
-    width: min(420px, 100%);
-    margin: 16px auto 0;
-    color: var(--color-ink);
-    text-align: center;
-  }
-
-  .closing-reservation-panel[hidden] {
-    display: none;
-  }
-
-  .closing-reservation-panel p {
-    margin: 0 0 10px;
-    font-size: 13px;
-    line-height: 1.65;
-    letter-spacing: -.02em;
-  }
-
-  .closing-reservation-panel [lang='en'] { letter-spacing: .04em; }
-
-  .closing-reservation-panel p a {
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .closing-reservation-panel strong {
-    font-weight: 500;
-  }
-
-  .closing-reservation-panel > a {
-    display: inline-block;
-    margin-top: 2px;
-    color: inherit;
-    font-size: 13px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
   @media (max-width: 700px) {
     .closing-info { padding-block: 72px 128px; }
     h2 { margin-bottom: 52px; font-size: 30px; }
@@ -204,18 +155,3 @@ const message = {
     .message-strip:last-child { width: 86%; margin-top: -7px; padding-inline: 16px; }
   }
 </style>
-
-<script>
-  const closingTrigger =
-    document.querySelector<HTMLButtonElement>('.closing-reservation-trigger');
-  const closingPanel =
-    document.querySelector<HTMLElement>('#closing-reservation-panel');
-
-  closingTrigger?.addEventListener('click', () => {
-    if (!closingPanel) return;
-
-    const willOpen = closingPanel.hidden;
-    closingPanel.hidden = !willOpen;
-    closingTrigger.setAttribute('aria-expanded', String(willOpen));
-  });
-</script>

@@ -1,3 +1,6 @@
+---
+import { instagramUrl, naverBookingUrl } from '../data/contact';
+---
 <header class="site-header">
   <a class="brand" href="/" aria-label="Ullim Yoga Studio 홈">
     <span
@@ -21,7 +24,8 @@
   <a href="/" lang="en">HOME</a>
   <a href="/schedule/" lang="en">SCHEDULE</a>
   <a href="/price/" lang="en">PRICE</a>
-  <a href="mailto:ullimyoga@naver.com" lang="en">CONTACT</a>
+  <a href={instagramUrl} target="_blank" rel="noopener noreferrer">수업 문의 / <span lang="en">INSTAGRAM DM</span> ↗</a>
+  <a href={naverBookingUrl} target="_blank" rel="noopener noreferrer">네이버 예약 ↗</a>
 </nav>
 
 <script>

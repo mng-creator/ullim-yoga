@@ -1,4 +1,5 @@
 ---
+import { instagramUrl, naverBookingUrl } from '../data/contact';
 import { days, schedule, scheduleTimes } from '../data/schedule';
 
 const getClass = (day: string, time: string) =>
@@ -210,6 +211,16 @@ const isSoundBath = (className: string) =>
         </p>
       </article>
 
+
+      <article class="class-guide-item">
+        <h3>아침요가</h3>
+
+        <p>
+          밤새 굳어 있던 몸을 부드럽게 풀고, 호흡과 가벼운 움직임으로 하루를 깨우는 수업입니다.
+          몸이 깨어나는 속도에 맞춰 천천히 움직입니다.
+        </p>
+      </article>
+
     </div>
 
   </section>
@@ -226,7 +237,7 @@ const isSoundBath = (className: string) =>
   <div class="schedule-actions">
 
     <a
-      href="https://www.instagram.com/ullim.yoga/"
+      href={instagramUrl}
       target="_blank"
       rel="noopener noreferrer"
     >
@@ -242,13 +253,13 @@ const isSoundBath = (className: string) =>
 
 
     <a
-      href="https://www.instagram.com/ullim.yoga/"
+      href={naverBookingUrl}
       target="_blank"
       rel="noopener noreferrer"
     >
       <span class="action-text">
         <strong>수업 예약하기</strong>
-        <small lang="en">INSTAGRAM DM</small>
+        <small>네이버 예약</small>
       </span>
 
       <span class="action-arrow" aria-hidden="true">

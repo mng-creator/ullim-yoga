@@ -1,4 +1,5 @@
 ---
+import { instagramUrl, naverBookingUrl } from '../data/contact';
 import PromotionRuntime from './PromotionRuntime.astro';
 import { regularPrices } from '../lib/promotion.js';
 ---
@@ -148,6 +149,9 @@ import { regularPrices } from '../lib/promotion.js';
       <li>
         클래스 패스는 구매 후 30일 이내 시작
       </li>
+      <li>회원권 이용 고객은 별도 수업 예약 앱에서 수업을 예약할 수 있습니다.</li>
+      <li><a href={instagramUrl} target="_blank" rel="noopener noreferrer">수업 문의하기 / <span lang="en">INSTAGRAM DM</span> ↗</a></li>
+      <li><a href={naverBookingUrl} target="_blank" rel="noopener noreferrer">수업 예약하기 / 네이버 예약 ↗</a></li>
     </ul>
   </section>
 

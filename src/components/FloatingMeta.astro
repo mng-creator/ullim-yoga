@@ -1,5 +1,5 @@
 ---
-const instagramUrl = 'https://www.instagram.com/ullim.yoga/';
+import { instagramUrl, naverBookingUrl } from '../data/contact';
 ---
 
 <div class="mobile-meta-surface" aria-hidden="true"></div>
@@ -10,22 +10,19 @@ const instagramUrl = 'https://www.instagram.com/ullim.yoga/';
 
 <div class="reservation-wrap">
   <div class="reservation-panel" id="reservation-panel" hidden>
-    <strong>예약 페이지를 준비하고 있어요.</strong>
-    <span>수업 및 예약 문의는<br />
-      <span lang="en">Instagram DM</span> 또는 <a href="https://naver.me/5HyBanCi" target="_blank" rel="noopener noreferrer">네이버 지도</a>에 표기된 연락처로 문자 남겨주세요.</span>
-    <span>수업 중에는 전화 및 방문 상담이 어려울 수 있습니다.</span>
-    <a lang="en" href={instagramUrl} target="_blank" rel="noopener noreferrer">@ullim.yoga ↗</a>
+    <a href={instagramUrl} target="_blank" rel="noopener noreferrer">수업 문의하기 / <span lang="en">INSTAGRAM DM</span> ↗</a>
+    <a href={naverBookingUrl} target="_blank" rel="noopener noreferrer">수업 예약하기 / 네이버 예약 ↗</a>
+    <a href="https://naver.me/5HyBanCi" target="_blank" rel="noopener noreferrer">길찾기 / 네이버 지도 ↗</a>
   </div>
 
   <button
     class="floating-meta floating-reservation"
-    lang="en"
     data-floating-ink
     type="button"
     aria-expanded="false"
     aria-controls="reservation-panel"
   >
-    RESERVATION ↗
+    문의 · 예약 ↗
   </button>
 </div>
 
