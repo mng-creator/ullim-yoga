@@ -101,10 +101,24 @@ export function mountChristmasArt(scene: HTMLElement) {
   }));
   let skyWidth = 0;
   let skyHeight = 0;
-  let safeLeft = 0;
-  let safeRight = 0;
-  let safeTop = 0;
-  let safeBottom = 0;
+  let shapeOffsetX = 0;
+  let shapeOffsetY = 0;
+  let shapeScaleX = 1;
+  let shapeScaleY = 1;
+  const bandHeight = 8;
+  const leftEdge = new Float32Array(Math.ceil(height / bandHeight));
+  const rightEdge = new Float32Array(leftEdge.length);
+
+  function distanceFromShape(x: number, y: number) {
+    const band = Math.floor((y - shapeOffsetY) / shapeScaleY / bandHeight);
+    let left = Infinity;
+    let right = -Infinity;
+    for (let row = Math.max(0, band - 2); row <= Math.min(leftEdge.length - 1, band + 2); row++) {
+      left = Math.min(left, leftEdge[row]);
+      right = Math.max(right, rightEdge[row]);
+    }
+    return Math.max(shapeOffsetX + left * shapeScaleX - x, x - shapeOffsetX - right * shapeScaleX);
+  }
 
   function drawSky(elapsed: number) {
     if (!skyWidth || !skyHeight) return;
@@ -119,10 +133,9 @@ export function mountChristmasArt(scene: HTMLElement) {
       const flake = snowflakes[index];
       const x = flake.x * skyWidth + Math.sin(seconds * .6 + flake.phase) * 11;
       const y = (flake.y * (skyHeight + 24) + seconds * flake.speed) % (skyHeight + 24) - 12;
-      // Reserve the center occupied by either silhouette, with a soft edge around the gap.
-      const distance = Math.max(safeLeft - x, x - safeRight, safeTop - y, y - safeBottom);
-      if (distance <= 0) continue;
-      sky.globalAlpha = (.22 + flake.size * .025) * smooth(distance / 26);
+      const distance = distanceFromShape(x, y);
+      if (distance < 6) continue;
+      sky.globalAlpha = (.22 + flake.size * .025) * smooth((distance - 6) / 16);
       sky.font = `${flake.size}px monospace`;
       sky.fillText(flake.glyph, x, y);
     }
@@ -131,7 +144,8 @@ export function mountChristmasArt(scene: HTMLElement) {
 
   function draw(elapsed: number) {
     const time = elapsed % cycle / 1000;
-    drawSky(elapsed);
+    leftEdge.fill(Infinity);
+    rightEdge.fill(-Infinity);
     context.clearRect(0, 0, width, height);
     const sweep = (elapsed % 4200 / 4200);
     const lightY = height + 54 - sweep * (height + 108);
@@ -153,9 +167,16 @@ export function mountChristmasArt(scene: HTMLElement) {
       const glow = lightStrength * Math.exp(-((y - lightY) ** 2) / 1800)
         * (.55 + .45 * Math.cos(x / 42 + y / 66));
       context.globalAlpha = opacity * Math.min(1, .56 + tone * .26 + shimmer * .14 + glow * .31);
+      const glyphX = x + Math.sin((tree.y + pose.y) / 110 + drift * tau) * arc * (10 + drift * 18);
+      const glyphY = y - arc * (9 + drift * 22);
+      const band = Math.floor(glyphY / bandHeight);
+      if (band >= 0 && band < leftEdge.length) {
+        leftEdge[band] = Math.min(leftEdge[band], glyphX - 5);
+        rightEdge[band] = Math.max(rightEdge[band], glyphX + 5);
+      }
+
       glyph(
-        x + Math.sin((tree.y + pose.y) / 110 + drift * tau) * arc * (10 + drift * 18),
-        y - arc * (9 + drift * 22),
+        glyphX, glyphY,
         Math.round(mixing * colorSteps) * 3 + (tone + glow * .62 > .66 ? 2 : tone + glow * .62 > .14 ? 1 : 0),
         particle.glyph,
         8.7 + mixing * 1.6,
@@ -163,6 +184,7 @@ export function mountChristmasArt(scene: HTMLElement) {
     }
 
     context.globalAlpha = 1;
+    drawSky(elapsed);
   }
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -202,14 +224,14 @@ export function mountChristmasArt(scene: HTMLElement) {
     skyHeight = stars.clientHeight;
     const frame = canvas.getBoundingClientRect();
     const bounds = hero.getBoundingClientRect();
-    safeLeft = frame.left - bounds.left + frame.width * .08;
-    safeRight = frame.right - bounds.left - frame.width * .08;
-    safeTop = frame.top - bounds.top + frame.height * .012;
-    safeBottom = frame.bottom - bounds.top - frame.height * .012;
+    shapeOffsetX = frame.left - bounds.left;
+    shapeOffsetY = frame.top - bounds.top;
+    shapeScaleX = frame.width / width;
+    shapeScaleY = frame.height / height;
     stars.width = Math.round(skyWidth * density);
     stars.height = Math.round(skyHeight * density);
     sky.setTransform(density, 0, 0, density, 0, 0);
-    drawSky(elapsed);
+    draw(elapsed);
     updateScroll();
   }).observe(hero);
   window.addEventListener('scroll', updateScroll, { passive: true });
