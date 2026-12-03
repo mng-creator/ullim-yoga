@@ -1,9 +1,6 @@
 ---
 import { instagramUrl, naverBookingUrl } from '../data/contact';
-import { days, schedule, scheduleTimes } from '../data/schedule';
-
-const getClass = (day: string, time: string) =>
-  schedule.find((item) => item.day === day && item.time === time);
+import { days, schedule } from '../data/schedule';
 
 const scheduleByDay = days.map((day) => ({
   ...day,
@@ -14,6 +11,21 @@ const scheduleByDay = days.map((day) => ({
 
 const isSoundBath = (className: string) =>
   className === '사운드배스';
+
+const endTime = (time: string, className: string) => {
+  const [hour, minute] = time.split(':').map(Number);
+  const end = hour * 60 + minute + (isSoundBath(className) ? 30 : 60);
+  return [Math.floor(end / 60), end % 60]
+    .map((part) => String(part).padStart(2, '0')).join(':');
+};
+
+const dayNames = ['월', '화', '수', '목', '금', '토', '일'];
+const timetableAlt = scheduleByDay.map(({ classes }, index) => {
+  const times = classes.map(({ time, className }) =>
+    `${time}–${endTime(time, className)} ${className}`);
+  return `${dayNames[index]}요일 ${times.join(', ') || '수업 없음'}`;
+}).join('. ');
+
 ---
 
 <section class="schedule-section" aria-labelledby="schedule-title">
@@ -26,46 +38,13 @@ const isSoundBath = (className: string) =>
 
   <!-- DESKTOP SCHEDULE -->
   <div class="schedule-desktop">
-
-    <div class="schedule-grid schedule-header" aria-hidden="true">
-      <div class="time-heading">TIME</div>
-
-      {days.map((day) => (
-        <div class="day-heading">{day.label}</div>
-      ))}
-    </div>
-
-    {scheduleTimes.map((time) => (
-      <div class="schedule-grid schedule-row">
-
-        <div class="time-cell">{time}</div>
-
-        {days.map((day) => {
-          const item = getClass(day.key, time);
-
-          return (
-            <div class="class-cell">
-              {item && (
-                <span
-                  class:list={[
-                    'class-pill',
-                    isSoundBath(item.className)
-                      ? 'sound-bath'
-                      : 'yoga',
-                  ]}
-                >
-                  {item.className}
-                </span>
-              )}
-            </div>
-          );
-        })}
-
-      </div>
-    ))}
-
+    <img
+      src="/images/ullim-yoga-timetable.png"
+      alt={`울림요가 주간 시간표. ${timetableAlt}.`}
+      width="3072"
+      height="1408"
+    />
   </div>
-
 
   <!-- MOBILE SCHEDULE -->
   <div class="schedule-mobile">
@@ -82,9 +61,9 @@ const isSoundBath = (className: string) =>
             {day.classes.map((item) => (
               <div class="mobile-class">
 
-                <time datetime={item.time}>
-                  {item.time}
-                </time>
+                <div>
+                  <time datetime={item.time}>{item.time}</time>–<time datetime={endTime(item.time, item.className)}>{endTime(item.time, item.className)}</time>
+                </div>
 
                 <span
                   class:list={[
@@ -125,7 +104,7 @@ const isSoundBath = (className: string) =>
         aria-hidden="true"
       ></span>
 
-      <span lang="en">YOGA</span>
+      <span lang="en">YOGA (60min)</span>
     </div>
 
     <div class="legend-item">
@@ -134,7 +113,7 @@ const isSoundBath = (className: string) =>
         aria-hidden="true"
       ></span>
 
-      <span lang="en">SOUND BATH</span>
+      <span lang="en">SOUNDBATH (30min)</span>
     </div>
 
   </div>
@@ -318,67 +297,11 @@ const isSoundBath = (className: string) =>
    DESKTOP SCHEDULE
 ======================================== */
 
-.schedule-desktop {
+.schedule-desktop img {
+  display: block;
   width: 100%;
-  border-top: 2px solid currentColor;
+  height: auto;
 }
-
-.schedule-grid {
-  display: grid;
-
-  grid-template-columns:
-    minmax(72px, .7fr)
-    repeat(7, 1fr);
-}
-
-.schedule-header {
-  min-height: 64px;
-
-  border-bottom:
-    1px solid
-    color-mix(
-      in srgb,
-      currentColor 55%,
-      transparent
-    );
-}
-
-.schedule-row {
-  min-height: 62px;
-}
-
-.time-heading,
-.day-heading,
-.time-cell,
-.class-cell {
-  display: flex;
-  align-items: center;
-}
-
-.time-heading,
-.day-heading {
-  justify-content: center;
-
-  font-family: var(--font-body);
-  font-size: clamp(13px, 2.4vw, 16px);
-  font-weight: 500;
-  letter-spacing: .04em;
-}
-
-.time-cell {
-  justify-content: center;
-
-  font-family: var(--font-body);
-  font-size: clamp(13px, 2.4vw, 16px);
-  font-weight: 500;
-  letter-spacing: .04em;
-}
-
-.class-cell {
-  justify-content: center;
-  padding: 9px 4px;
-}
-
 
 /* ========================================
    CLASS PILLS
@@ -422,7 +345,7 @@ const isSoundBath = (className: string) =>
 ======================================== */
 
 .schedule-legend {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 28px;
 
@@ -725,7 +648,7 @@ const isSoundBath = (className: string) =>
     display: grid;
 
     grid-template-columns:
-      54px
+      max-content
       minmax(0, 1fr);
 
     align-items: center;
@@ -763,6 +686,7 @@ const isSoundBath = (className: string) =>
   /* LEGEND */
 
   .schedule-legend {
+    display: flex;
     flex-wrap: wrap;
 
     gap:
