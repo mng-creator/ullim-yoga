@@ -13,10 +13,12 @@
       </div>
     </div>
   </div>
-  <div class="santa-walk" aria-hidden="true">
-    <div class="santa-sprite"></div>
-    <div class="santa-reaction"></div>
-    <span class="santa-gift"></span><span class="santa-gift"></span><span class="santa-gift"></span>
+  <div class="santa-lane" aria-hidden="true">
+    <div class="santa-walk">
+      <div class="santa-sprite"></div>
+      <div class="santa-reaction"></div>
+      <span class="santa-gift"></span><span class="santa-gift"></span><span class="santa-gift"></span>
+    </div>
   </div>
 </div>
 
@@ -24,14 +26,16 @@
   .christmas-hero {
     display: none;
     color: #fff2d8;
-    background:
-      radial-gradient(ellipse at 50% 48%, #23372b 0%, #15231f 31%, transparent 67%),
-      radial-gradient(ellipse at 16% 87%, #311b23 0%, transparent 54%),
-      #101717;
+    background: var(--color-paper);
     isolation: isolate;
     position: relative;
     z-index: 1;
-    clip-path: inset(0 0 -88px);
+  }
+
+  :global(html[data-christmas]),
+  :global(html[data-christmas] body) {
+    overflow-x: clip;
+    overscroll-behavior-x: none;
   }
 
   :global(html[data-christmas]) .christmas-hero {
@@ -43,15 +47,15 @@
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
     max-width: 1440px;
-    min-height: clamp(480px, 76svh, 760px);
+    min-height: clamp(390px, 65svh, 660px);
     margin-inline: auto;
-    padding-block: clamp(10px, 3svh, 30px);
+    padding-block: clamp(8px, 1.5svh, 18px);
   }
 
   .christmas-art {
     position: relative;
     justify-self: center;
-    width: min(100%, 690px, 76svh);
+    width: min(100%, 660px, 65svh);
   }
 
   .christmas-stars {
@@ -123,11 +127,19 @@
 
   .music-toggle[aria-pressed="true"] span { opacity: 1; }
 
-  .santa-walk {
-    --santa-cycle: 76s;
-    --santa-offset: -15s;
+  .santa-lane {
     position: absolute;
-    bottom: 0;
+    inset: auto 0 -88px;
+    height: 130px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .santa-walk {
+    --santa-cycle: 112s;
+    --santa-offset: -31s;
+    position: absolute;
+    bottom: 88px;
     left: 0;
     width: 42px;
     height: 33.25px;
@@ -139,13 +151,13 @@
   .santa-reaction {
     position: absolute;
     inset: 0;
-    background: url('/images/seasonal/pixel-santa.png?v=2') 0 0 / 500% 100% no-repeat;
+    background: url('/images/seasonal/pixel-santa.png?v=3') 0 0 / 500% 100% no-repeat;
     image-rendering: pixelated;
   }
 
   .santa-sprite {
     animation:
-      santa-step 1120ms steps(1, end) infinite,
+      santa-step 1650ms steps(1, end) infinite,
       santa-hide-walk var(--santa-cycle) steps(1, end) var(--santa-offset) infinite;
   }
 
@@ -153,7 +165,7 @@
     opacity: 0;
     animation:
       santa-anger var(--santa-cycle) steps(1, end) var(--santa-offset) infinite,
-      santa-stomp 360ms steps(1, end) infinite;
+      santa-stomp 570ms steps(1, end) infinite;
   }
 
   .santa-gift {
@@ -173,13 +185,13 @@
   .santa-gift:nth-of-type(2) {
     --gift-color: #54866c;
     --gift-x: 19px;
-    --throw-offset: -14.65s;
+    --throw-offset: -30.65s;
   }
 
   .santa-gift:nth-of-type(3) {
     --gift-color: #c6914f;
     --gift-x: 49px;
-    --throw-offset: -14.3s;
+    --throw-offset: -30.3s;
   }
 
   .christmas-hero:has(.motion-toggle[aria-pressed="true"])
@@ -214,7 +226,8 @@
 
   @keyframes santa-stomp {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-3px); }
+    38% { transform: translateY(-7px); }
+    72% { transform: translateY(-2px); }
   }
 
   @keyframes santa-throw {
@@ -234,8 +247,8 @@
     .christmas-layout {
       grid-template-columns: 1fr;
       align-content: center;
-      min-height: min(calc(100svh - 88px), 660px);
-      padding-block: 32px 18px;
+      min-height: min(calc(100svh - 155px), 590px);
+      padding-block: 12px 10px;
     }
 
     .christmas-art {
