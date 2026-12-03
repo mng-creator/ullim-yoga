@@ -33,11 +33,11 @@ function maskPoints(mask: string, columns: number, rows: number, origin: Point, 
 export function mountChristmasArt(scene: HTMLElement) {
   const canvas = scene.querySelector<HTMLCanvasElement>('.christmas-shape');
   const hero = scene.closest<HTMLElement>('.christmas-hero');
-  const snow = hero?.querySelector<HTMLCanvasElement>('.christmas-snow');
-  const sky = snow?.getContext('2d');
+  const stars = hero?.querySelector<HTMLCanvasElement>('.christmas-stars');
+  const sky = stars?.getContext('2d');
   const toggle = scene.querySelector<HTMLButtonElement>('.motion-toggle');
   const context = canvas?.getContext('2d');
-  if (!canvas || !hero || !snow || !sky || !toggle || !context) return;
+  if (!canvas || !hero || !stars || !sky || !toggle || !context) return;
 
   const density = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = width * density;
@@ -82,16 +82,15 @@ export function mountChristmasArt(scene: HTMLElement) {
       drift: random(index + 1300),
     };
   });
-  const flakes = Array.from({ length: 150 }, (_, i) => ({
-    x: random(i + 2900),
-    y: random(i + 3100),
-    speed: 10 + random(i + 3300) * 29,
+  const starGlyphs = ['+', '*', '.', '·', ':'];
+  const sparkles = Array.from({ length: 112 }, (_, i) => ({
+    x: .035 + .93 * random(i + 2900),
+    y: .035 + .9 * random(i + 3100),
+    speed: .45 + random(i + 3300) * 1.05,
     phase: random(i + 3500) * tau,
-    radius: .55 + random(i + 3700) ** 3 * 2.25,
+    glyph: starGlyphs[i % starGlyphs.length],
+    size: i % 17 === 0 ? 19 : 7 + random(i + 3700) * 5,
   }));
-  const sparkles = [
-    [.24, .26], [.76, .33], [.67, .18], [.29, .71], [.81, .64], [.14, .48], [.59, .78],
-  ];
   let skyWidth = 0;
   let skyHeight = 0;
 
@@ -99,34 +98,20 @@ export function mountChristmasArt(scene: HTMLElement) {
     if (!skyWidth || !skyHeight) return;
     sky.clearRect(0, 0, skyWidth, skyHeight);
     const seconds = elapsed / 1000;
-    const count = skyWidth < 600 ? 78 : flakes.length;
-    sky.fillStyle = '#eef3fc';
+    const count = skyWidth < 600 ? 59 : sparkles.length;
+    sky.textAlign = 'center';
+    sky.textBaseline = 'middle';
 
     for (let i = 0; i < count; i++) {
-      const flake = flakes[i];
-      const y = (flake.y * (skyHeight + 24) + seconds * flake.speed) % (skyHeight + 24) - 12;
-      const x = flake.x * skyWidth + Math.sin(seconds * .7 + flake.phase) * (6 + flake.radius * 3);
-      sky.globalAlpha = (.24 + flake.radius * .14) * smooth((y + 12) / 36);
-      sky.beginPath();
-      sky.arc(x, y, flake.radius, 0, tau);
-      sky.fill();
+      const star = sparkles[i];
+      const shimmer = (.5 + .5 * Math.sin(seconds * star.speed + star.phase)) ** 5;
+      const x = star.x * skyWidth;
+      const y = star.y * skyHeight;
+      sky.globalAlpha = .12 + shimmer * (star.size > 15 ? .81 : .57);
+      sky.fillStyle = star.size > 15 ? '#ffedcb' : '#d9e7ea';
+      sky.font = `${star.size}px monospace`;
+      sky.fillText(star.glyph, x, y);
     }
-
-    sparkles.forEach(([left, top], index) => {
-      const shimmer = (.5 + .5 * Math.sin(seconds * (1.1 + index * .13) + index * 2.4)) ** 5;
-      const x = left * skyWidth;
-      const y = top * skyHeight;
-      const size = 3 + shimmer * 6;
-      sky.globalAlpha = .16 + shimmer * .78;
-      sky.fillStyle = index % 2 ? '#ffedcb' : '#f5fbff';
-      sky.beginPath();
-      sky.moveTo(x, y - size);
-      sky.quadraticCurveTo(x + 1, y - 1, x + size * .65, y);
-      sky.quadraticCurveTo(x + 1, y + 1, x, y + size);
-      sky.quadraticCurveTo(x - 1, y + 1, x - size * .65, y);
-      sky.quadraticCurveTo(x - 1, y - 1, x, y - size);
-      sky.fill();
-    });
     sky.globalAlpha = 1;
   }
 
@@ -134,6 +119,9 @@ export function mountChristmasArt(scene: HTMLElement) {
     const time = elapsed % cycle / 1000;
     drawSky(elapsed);
     context.clearRect(0, 0, width, height);
+    const sweep = (elapsed % 4200 / 4200);
+    const lightY = height + 54 - sweep * (height + 108);
+    const lightStrength = smooth(sweep / .11) * smooth((1 - sweep) / .11);
 
     for (const particle of particles) {
       const { tree, pose, tone, drift } = particle;
@@ -148,11 +136,13 @@ export function mountChristmasArt(scene: HTMLElement) {
       const opacity = particle.extra ? 1 - smooth((mixing - .56) / .44) : 1;
       if (opacity === 0) continue;
 
-      context.globalAlpha = opacity * (.59 + tone * .26 + shimmer * .15);
+      const glow = lightStrength * Math.exp(-((y - lightY) ** 2) / 1800)
+        * (.55 + .45 * Math.cos(x / 42 + y / 66));
+      context.globalAlpha = opacity * Math.min(1, .56 + tone * .26 + shimmer * .14 + glow * .31);
       glyph(
         x + Math.sin((tree.y + pose.y) / 110 + drift * tau) * arc * (10 + drift * 18),
         y - arc * (9 + drift * 22),
-        tone > .66 ? 2 : tone > .14 ? 1 : 0,
+        tone + glow * .62 > .66 ? 2 : tone + glow * .62 > .14 ? 1 : 0,
         particle.glyph,
         8.7 + mixing * 1.6,
       );
@@ -188,21 +178,21 @@ export function mountChristmasArt(scene: HTMLElement) {
     }
   }
 
-  function fadeSnow() {
+  function fadeStars() {
     const bounds = hero.getBoundingClientRect();
-    snow.style.opacity = String(1 - smooth(-bounds.top / Math.max(1, bounds.height * .72)));
+    stars.style.opacity = String(1 - smooth(-bounds.top / Math.max(1, bounds.height * .72)));
   }
 
   new ResizeObserver(() => {
-    skyWidth = snow.clientWidth;
-    skyHeight = snow.clientHeight;
-    snow.width = Math.round(skyWidth * density);
-    snow.height = Math.round(skyHeight * density);
+    skyWidth = stars.clientWidth;
+    skyHeight = stars.clientHeight;
+    stars.width = Math.round(skyWidth * density);
+    stars.height = Math.round(skyHeight * density);
     sky.setTransform(density, 0, 0, density, 0, 0);
     drawSky(elapsed);
-    fadeSnow();
+    fadeStars();
   }).observe(hero);
-  window.addEventListener('scroll', fadeSnow, { passive: true });
+  window.addEventListener('scroll', fadeStars, { passive: true });
 
   toggle.addEventListener('click', () => {
     paused = !paused;

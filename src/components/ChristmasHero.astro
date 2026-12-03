@@ -1,12 +1,16 @@
 <div class="christmas-hero">
-  <canvas class="christmas-snow" aria-hidden="true"></canvas>
+  <canvas class="christmas-stars" aria-hidden="true"></canvas>
   <div class="christmas-layout page-shell">
     <h1 class="sr-only">울림요가 스튜디오</h1>
     <div class="christmas-art">
       <canvas class="christmas-shape" width="540" height="520" role="img" aria-label="별과 HAPPY new YOGA 글자, 받침으로 이루어진 문자 트리가 요가 자세로 바뀌는 모습"></canvas>
-      <button class="motion-toggle" type="button" aria-pressed="false" hidden>
-        모션 일시정지
-      </button>
+      <div class="christmas-controls">
+        <audio loop preload="none" src="/audio/ullim-silent-night.mp3"></audio>
+        <button class="music-toggle" type="button" aria-pressed="false" hidden>캐럴 재생</button>
+        <button class="motion-toggle" type="button" aria-pressed="false" hidden>
+          모션 일시정지
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -44,7 +48,7 @@
     width: min(100%, 690px, 76svh);
   }
 
-  .christmas-snow {
+  .christmas-stars {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -60,10 +64,16 @@
     aspect-ratio: 540 / 520;
   }
 
-  .motion-toggle {
+  .christmas-controls {
     position: absolute;
     right: 0;
     bottom: 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .christmas-controls button {
     min-height: 44px;
     border: 1px solid #e7c88666;
     border-radius: 2px;
@@ -86,13 +96,8 @@
       width: min(100%, 465px, 68svh);
     }
 
-    .motion-toggle {
+    .christmas-controls {
       position: static;
-      margin-inline-start: auto;
-    }
-
-    .motion-toggle:not([hidden]) {
-      display: block;
     }
   }
 </style>
@@ -102,5 +107,31 @@
   const scene = document.querySelector<HTMLElement>('.christmas-art');
   if (scene && document.documentElement.hasAttribute('data-christmas')) {
     mountChristmasArt(scene);
+    const music = scene.querySelector('audio');
+    const control = scene.querySelector<HTMLButtonElement>('.music-toggle');
+    if (music && control) {
+      control.hidden = false;
+      const syncMusic = () => {
+        control.textContent = music.paused ? '캐럴 재생' : '캐럴 정지';
+        control.setAttribute('aria-pressed', String(!music.paused));
+      };
+      control.addEventListener('click', async () => {
+        if (!music.paused) {
+          music.pause();
+          return;
+        }
+        try {
+          await music.play();
+        } catch {
+          control.textContent = '캐럴 다시 재생';
+        }
+      });
+      music.addEventListener('play', syncMusic);
+      music.addEventListener('pause', syncMusic);
+      const root = document.documentElement;
+      new MutationObserver(() => {
+        if (!root.hasAttribute('data-christmas')) music.pause();
+      }).observe(root, { attributeFilter: ['data-christmas'] });
+    }
   }
 </script>
