@@ -1,8 +1,8 @@
 <div class="christmas-hero">
   <div class="christmas-layout page-shell">
-    <h1 lang="en">HAPPY <em>new</em><br />YOGA<span class="sr-only"> | 울림요가</span></h1>
+    <h1 class="sr-only">울림요가 스튜디오</h1>
     <div class="christmas-art">
-      <canvas width="540" height="520" role="img" aria-label="빛나는 문자로 만든 크리스마스 트리와 요가 자세"></canvas>
+      <canvas width="540" height="520" role="img" aria-label="별과 HAPPY new YOGA 글자, 받침으로 이루어진 문자 트리가 요가 자세로 바뀌는 모습"></canvas>
       <button class="motion-toggle" type="button" aria-pressed="false" hidden>
         모션 일시정지
       </button>
@@ -15,7 +15,7 @@
     display: none;
     color: #fff2d8;
     background:
-      radial-gradient(ellipse at 68% 50%, #203a2c 0%, #14231f 28%, transparent 62%),
+      radial-gradient(ellipse at 50% 48%, #23372b 0%, #15231f 31%, transparent 67%),
       radial-gradient(ellipse at 16% 87%, #311b23 0%, transparent 54%),
       #101717;
     isolation: isolate;
@@ -27,35 +27,18 @@
 
   .christmas-layout {
     display: grid;
-    grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     max-width: 1440px;
     min-height: clamp(480px, 76svh, 760px);
     margin-inline: auto;
-    padding-block: clamp(30px, 6svh, 68px);
-  }
-
-  h1 {
-    margin: 0;
-    padding-inline-start: clamp(0px, 3vw, 50px);
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: clamp(4rem, 7.5vw, 8.5rem);
-    font-weight: 400;
-    line-height: .86;
-    letter-spacing: -.07em;
-  }
-
-  h1 em {
-    color: #edc98d;
-    font-size: .55em;
-    font-weight: 400;
-    letter-spacing: -.09em;
+    padding-block: clamp(10px, 3svh, 30px);
   }
 
   .christmas-art {
     position: relative;
     justify-self: center;
-    width: min(100%, 630px, 73svh);
+    width: min(100%, 690px, 76svh);
   }
 
   canvas {
@@ -82,16 +65,8 @@
     .christmas-layout {
       grid-template-columns: 1fr;
       align-content: center;
-      gap: 12px;
       min-height: min(calc(100svh - 88px), 660px);
       padding-block: 32px 18px;
-    }
-
-    h1 {
-      justify-self: center;
-      padding: 0;
-      text-align: center;
-      font-size: clamp(3.25rem, 13vw, 5.5rem);
     }
 
     .christmas-art {

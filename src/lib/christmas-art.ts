@@ -1,10 +1,11 @@
+import { treeHeight, treeMask, treeWidth } from '../data/christmas-tree';
 import { poseHeight, poseMask, poseWidth } from '../data/christmas-pose';
 
 const width = 540;
 const height = 520;
 const cycle = 15400;
 const glyphs = 'YOGA+*01';
-const colors = ['#507a66', '#76a68b', '#a9c9a2', '#b76e68', '#e8b46b', '#ffedbd'];
+const colors = ['#ba8c58', '#d8b27a', '#a9c9a2', '#b76e68', '#e8b46b', '#ffedbd'];
 const tau = 2 * Math.PI;
 
 type Point = { x: number; y: number };
@@ -19,27 +20,12 @@ function smooth(value: number) {
   return t * t * (3 - 2 * t);
 }
 
-function yogaPoints() {
-  const bits = atob(poseMask);
+function maskPoints(mask: string, columns: number, rows: number, origin: Point, step: number) {
+  const bits = atob(mask);
   const points: Point[] = [];
-  for (let i = 0; i < poseWidth * poseHeight; i++) {
+  for (let i = 0; i < columns * rows; i++) {
     if (!(bits.charCodeAt(i >> 3) & (1 << (i & 7)))) continue;
-    points.push({ x: 57 + (i % poseWidth) * 6.35, y: 55 + Math.floor(i / poseWidth) * 6.35 });
-  }
-  return points;
-}
-
-function treePoints() {
-  const points: Point[] = [];
-  for (let y = 0; y <= 66; y++) {
-    const level = y / 66;
-    const branch = Math.sin(Math.PI * ((level * 7) % 1) / 2);
-    const spread = 30 + level * 178 + branch * (12 + level * 25);
-    for (let x = -36; x <= 36; x++) {
-      if (y < 60 && Math.abs(x * 6) > spread * (.28 + .72 * level ** .65)) continue;
-      if (y >= 60 && Math.abs(x) > 4) continue;
-      points.push({ x: 270 + x * 6, y: 38 + y * 6.75 });
-    }
+    points.push({ x: origin.x + (i % columns) * step, y: origin.y + Math.floor(i / columns) * step });
   }
   return points;
 }
@@ -80,14 +66,19 @@ export function mountChristmasArt(scene: HTMLElement) {
     );
   }
 
-  const tree = treePoints();
-  const particles = yogaPoints().map((pose, index, list) => ({
-    pose,
-    tree: tree[Math.floor(index * tree.length / list.length)],
-    glyph: Math.floor(random(index + 200) * glyphs.length),
-    tone: random(index + 800),
-    drift: random(index + 1300),
-  }));
+  const tree = maskPoints(treeMask, treeWidth, treeHeight, { x: 114, y: 12 }, 4.9);
+  const yoga = maskPoints(poseMask, poseWidth, poseHeight, { x: 57, y: 55 }, 6.35);
+  const particles = tree.map((point, index) => {
+    const poseIndex = Math.floor(index * yoga.length / tree.length);
+    return {
+      tree: point,
+      pose: yoga[poseIndex],
+      extra: poseIndex === Math.floor((index - 1) * yoga.length / tree.length),
+      glyph: Math.floor(random(index + 200) * glyphs.length),
+      tone: random(index + 800),
+      drift: random(index + 1300),
+    };
+  });
   const dust = Array.from({ length: 175 }, (_, i) => ({
     x: 16 + random(i + 2900) * 508,
     y: random(i + 3100) * 480,
@@ -115,16 +106,18 @@ export function mountChristmasArt(scene: HTMLElement) {
       const y = tree.y + (pose.y - tree.y) * mixing;
       const phase = ((time * .42 + y / 145 + x / 285) % 1);
       const lit = phase < .12;
-      const color = lit ? (tone < .22 ? 5 : 4)
-        : tone > .97 && mixing < .4 ? 3
+      const color = lit ? 5
         : mixing > .45 ? (tone > .58 ? 5 : 2)
-        : tone > .84 ? 2 : tone > .31 ? 1 : 0;
-      context.globalAlpha = lit ? .98 : .62 + tone * .32;
+        : tree.y < 118 || tone > .44 ? 5 : tone > .15 ? 1 : 0;
+      const opacity = particle.extra ? 1 - smooth((mixing - .72) / .28) : 1;
+      if (opacity === 0) continue;
+      context.globalAlpha = opacity * (lit ? .98 : .62 + tone * .32);
       glyph(
         x + Math.sin(y / 55 + time * 1.4) * transform * (10 + drift * 16),
         y - transform * drift * 24,
         color,
         particle.glyph,
+        mixing > .45 ? 11 : 8.7,
       );
     }
 
@@ -133,7 +126,7 @@ export function mountChristmasArt(scene: HTMLElement) {
       const rise = (i / 175 + elapsed / 6250) % 1;
       const angle = rise * 4.15 * tau - elapsed / 950;
       const depth = Math.cos(angle);
-      const radius = 226 * (1 - rise) + 18 + 114 * mixing * rise;
+      const radius = 151 * (1 - rise) + 55 + 115 * mixing * rise;
       const x = 270 + Math.sin(angle) * radius;
       const y = 470 - rise * 432 + depth * 12;
       context.globalAlpha = (depth > 0 ? .8 : .22) * Math.sin(rise * Math.PI) + .06;
@@ -141,11 +134,7 @@ export function mountChristmasArt(scene: HTMLElement) {
     }
 
     context.globalAlpha = 1;
-    if (mixing < .23) {
-      context.globalAlpha = 1 - mixing / .23;
-      glyph(270, 32, 5, 5, 32);
-      context.globalAlpha = 1;
-    }
+
   }
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
