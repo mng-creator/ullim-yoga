@@ -221,23 +221,42 @@ const localBusiness = {
     />
 
     <script is:inline>
-      // Restore only an explicit choice from this tab,
-      // before the first paint.
-      try {
-        if (
-          sessionStorage.getItem('ullim-theme') ===
-          'night'
-        ) {
-          document.documentElement.dataset.theme =
-            'night';
+      // Midnight on December 26 in Korea. Preserve the visitor's previous choice.
+      const christmasEnds = Date.parse('2026-12-26T00:00:00+09:00');
+      const root = document.documentElement;
+      let expiryTimer;
 
-          document
-            .querySelector('meta[name="theme-color"]')
-            ?.setAttribute('content', '#211F1E');
+      function syncChristmasTheme() {
+        clearTimeout(expiryTimer);
+        const remaining = christmasEnds - Date.now();
+        const active = remaining > 0;
+        root.toggleAttribute('data-christmas', active);
+
+        let night = active;
+        if (!active) {
+          try {
+            night = sessionStorage.getItem('ullim-theme') === 'night';
+          } catch {
+            // Use the default theme when storage is unavailable.
+          }
         }
-      } catch {
-        // Default to day when storage is unavailable.
+
+        root.dataset.theme = night ? 'night' : 'day';
+        document.querySelector('meta[name="theme-color"]')
+          ?.setAttribute('content', night ? '#211F1E' : '#FAF6E6');
+
+        if (active) {
+          expiryTimer = setTimeout(syncChristmasTheme, Math.min(remaining, 2_000_000_000));
+        }
       }
+
+      syncChristmasTheme();
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) syncChristmasTheme();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && root.hasAttribute('data-christmas')) syncChristmasTheme();
+      });
     </script>
   </head>
 

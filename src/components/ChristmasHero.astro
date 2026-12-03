@@ -1,0 +1,118 @@
+<div class="christmas-hero">
+  <div class="christmas-layout page-shell">
+    <h1 lang="en">HAPPY <em>new</em><br />YOGA<span class="sr-only"> | 울림요가</span></h1>
+    <div class="christmas-art">
+      <canvas width="540" height="520" role="img" aria-label="빛나는 문자로 만든 크리스마스 트리와 요가 자세"></canvas>
+      <button class="motion-toggle" type="button" aria-pressed="false" hidden>
+        모션 일시정지
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .christmas-hero {
+    display: none;
+    color: #fff2d8;
+    background:
+      radial-gradient(ellipse at 68% 50%, #203a2c 0%, #14231f 28%, transparent 62%),
+      radial-gradient(ellipse at 16% 87%, #311b23 0%, transparent 54%),
+      #101717;
+    isolation: isolate;
+  }
+
+  :global(html[data-christmas]) .christmas-hero {
+    display: block;
+  }
+
+  .christmas-layout {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
+    align-items: center;
+    max-width: 1440px;
+    min-height: clamp(480px, 76svh, 760px);
+    margin-inline: auto;
+    padding-block: clamp(30px, 6svh, 68px);
+  }
+
+  h1 {
+    margin: 0;
+    padding-inline-start: clamp(0px, 3vw, 50px);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(4rem, 7.5vw, 8.5rem);
+    font-weight: 400;
+    line-height: .86;
+    letter-spacing: -.07em;
+  }
+
+  h1 em {
+    color: #edc98d;
+    font-size: .55em;
+    font-weight: 400;
+    letter-spacing: -.09em;
+  }
+
+  .christmas-art {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 630px, 73svh);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 540 / 520;
+  }
+
+  .motion-toggle {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    min-height: 44px;
+    border: 1px solid #e7c88666;
+    border-radius: 2px;
+    padding: 0 12px;
+    background: #131918;
+    color: #f5deb0;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 700px) {
+    .christmas-layout {
+      grid-template-columns: 1fr;
+      align-content: center;
+      gap: 12px;
+      min-height: min(calc(100svh - 88px), 660px);
+      padding-block: 32px 18px;
+    }
+
+    h1 {
+      justify-self: center;
+      padding: 0;
+      text-align: center;
+      font-size: clamp(3.25rem, 13vw, 5.5rem);
+    }
+
+    .christmas-art {
+      width: min(100%, 465px, 68svh);
+    }
+
+    .motion-toggle {
+      position: static;
+      margin-inline-start: auto;
+    }
+
+    .motion-toggle:not([hidden]) {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  import { mountChristmasArt } from '../lib/christmas-art';
+  const scene = document.querySelector<HTMLElement>('.christmas-art');
+  if (scene && document.documentElement.hasAttribute('data-christmas')) {
+    mountChristmasArt(scene);
+  }
+</script>

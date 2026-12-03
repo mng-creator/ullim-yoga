@@ -1,4 +1,5 @@
 ---
+import ChristmasHero from './ChristmasHero.astro';
 import PromotionRuntime from './PromotionRuntime.astro';
 type HeroState = 'coming-soon' | 'soft-open' | 'grand-open';
 
@@ -48,8 +49,9 @@ const artwork = artworks[heroState];
 
 <section
   class="hero"
-  aria-label={artwork.label}
+  aria-label="울림요가 스튜디오"
 >
+  <ChristmasHero />
   <div class="hero-art page-shell">
 
     <h1>
@@ -156,6 +158,10 @@ const artwork = artworks[heroState];
     display: flex;
     flex-direction: column;
     padding-top: 76px;
+  }
+
+  :global(html[data-christmas]) .hero-art {
+    display: none;
   }
 
   .hero-art {
@@ -637,6 +643,8 @@ const artwork = artworks[heroState];
   signLight?.addEventListener(
     'click',
     () => {
+
+      if (root.hasAttribute('data-christmas')) return;
 
       root.dataset.theme =
         root.dataset.theme === 'night'
