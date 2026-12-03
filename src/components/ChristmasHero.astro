@@ -5,7 +5,7 @@
     <div class="christmas-art">
       <canvas class="christmas-shape" width="540" height="520" role="img" aria-label="별과 HAPPY new YOGA 글자, 받침으로 이루어진 문자 트리가 요가 자세로 바뀌는 모습"></canvas>
       <div class="christmas-controls">
-        <audio loop preload="none" src="/audio/ullim-jingle-bells.mp3"></audio>
+        <audio loop preload="none" src="/audio/ullim-jingle-bells.mp3?v=xylophone"></audio>
         <button class="music-toggle" type="button" aria-label="캐럴 소리 켜기" aria-pressed="false" hidden><span aria-hidden="true">♪</span></button>
         <button class="motion-toggle" type="button" aria-label="모션 일시정지" aria-pressed="false" hidden>
           <span class="motion-icon" aria-hidden="true"></span>
@@ -13,7 +13,11 @@
       </div>
     </div>
   </div>
-  <div class="santa-walk" aria-hidden="true"><div class="santa-sprite"></div></div>
+  <div class="santa-walk" aria-hidden="true">
+    <div class="santa-sprite"></div>
+    <div class="santa-reaction"></div>
+    <span class="santa-gift"></span><span class="santa-gift"></span><span class="santa-gift"></span>
+  </div>
 </div>
 
 <style>
@@ -26,7 +30,8 @@
       #101717;
     isolation: isolate;
     position: relative;
-    overflow: hidden;
+    z-index: 1;
+    clip-path: inset(0 0 -88px);
   }
 
   :global(html[data-christmas]) .christmas-hero {
@@ -119,45 +124,110 @@
   .music-toggle[aria-pressed="true"] span { opacity: 1; }
 
   .santa-walk {
+    --santa-cycle: 76s;
+    --santa-offset: -15s;
     position: absolute;
     bottom: 0;
     left: 0;
     width: 42px;
     height: 33.25px;
     pointer-events: none;
-    animation: santa-trudge 32s linear -8s infinite;
+    animation: santa-trudge var(--santa-cycle) linear var(--santa-offset) infinite;
+  }
+
+  .santa-sprite,
+  .santa-reaction {
+    position: absolute;
+    inset: 0;
+    background: url('/images/seasonal/pixel-santa.png?v=2') 0 0 / 500% 100% no-repeat;
+    image-rendering: pixelated;
   }
 
   .santa-sprite {
-    width: 100%;
-    height: 100%;
-    background: url('/images/seasonal/pixel-santa.png') 0 0 / 300% 100% no-repeat;
-    image-rendering: pixelated;
-    animation: santa-step 690ms steps(1, end) infinite;
+    animation:
+      santa-step 1120ms steps(1, end) infinite,
+      santa-hide-walk var(--santa-cycle) steps(1, end) var(--santa-offset) infinite;
   }
 
-  .christmas-hero:has(.motion-toggle[aria-pressed="true"]) :is(.santa-walk, .santa-sprite) {
+  .santa-reaction {
+    opacity: 0;
+    animation:
+      santa-anger var(--santa-cycle) steps(1, end) var(--santa-offset) infinite,
+      santa-stomp 360ms steps(1, end) infinite;
+  }
+
+  .santa-gift {
+    position: absolute;
+    top: 15px;
+    left: 32px;
+    width: 8px;
+    height: 8px;
+    opacity: 0;
+    background:
+      linear-gradient(90deg, transparent 38%, #ffe6a1 38% 62%, transparent 62%),
+      linear-gradient(transparent 35%, #ffe6a1 35% 56%, transparent 56%),
+      var(--gift-color, #bb414e);
+    animation: santa-throw var(--santa-cycle) linear var(--throw-offset, var(--santa-offset)) infinite;
+  }
+
+  .santa-gift:nth-of-type(2) {
+    --gift-color: #54866c;
+    --gift-x: 19px;
+    --throw-offset: -14.65s;
+  }
+
+  .santa-gift:nth-of-type(3) {
+    --gift-color: #c6914f;
+    --gift-x: 49px;
+    --throw-offset: -14.3s;
+  }
+
+  .christmas-hero:has(.motion-toggle[aria-pressed="true"])
+    :is(.santa-walk, .santa-sprite, .santa-reaction, .santa-gift) {
     animation-play-state: paused;
   }
 
   @keyframes santa-trudge {
     0% { transform: translateX(-48px); }
-    18% { transform: translateX(18vw); }
-    22% { transform: translateX(18.4vw); }
-    49% { transform: translateX(48vw); }
-    56% { transform: translateX(48.5vw); }
+    15% { transform: translateX(12vw); }
+    19% { transform: translateX(12vw); }
+    33%, 43% { transform: translateX(43vw); }
     100% { transform: translateX(calc(100vw + 48px)); }
   }
 
   @keyframes santa-step {
     0% { background-position-x: 0%; }
-    34% { background-position-x: 50%; }
-    67% { background-position-x: 100%; }
+    34% { background-position-x: 25%; }
+    67% { background-position-x: 50%; }
+  }
+
+  @keyframes santa-hide-walk {
+    0%, 43% { opacity: 1; }
+    33% { opacity: 0; }
+  }
+
+  @keyframes santa-anger {
+    0%, 43% { opacity: 0; }
+    33% { opacity: 1; background-position-x: 75%; }
+    37% { opacity: 1; background-position-x: 100%; }
+  }
+
+  @keyframes santa-stomp {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  @keyframes santa-throw {
+    0%, 37% { opacity: 0; transform: translate(0, 0); }
+    37.12% { opacity: 1; transform: translate(5px, -11px) rotate(12deg); }
+    37.5% { opacity: 1; transform: translate(calc(var(--gift-x, 33px) * .6), 7px) rotate(45deg); }
+    38.05% { opacity: 1; transform: translate(var(--gift-x, 33px), 56px) rotate(125deg); }
+    38.38%, 100% { opacity: 0; transform: translate(var(--gift-x, 33px), 89px) rotate(160deg); }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .santa-walk { left: 16%; }
-    .santa-walk, .santa-sprite { animation: none; }
+    .santa-walk, .santa-sprite, .santa-reaction, .santa-gift { animation: none; }
   }
 
   @media (max-width: 700px) {
