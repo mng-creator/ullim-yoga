@@ -1,5 +1,5 @@
 import { treeHeight, treeMask, treeWidth } from '../data/christmas-tree';
-import { garmentMask, hatTrimMask, poseHeight, poseMask, poseWidth } from '../data/christmas-pose';
+import { garmentMask, poseHeight, poseMask, poseWidth } from '../data/christmas-pose';
 
 const width = 540;
 const height = 520;
@@ -15,7 +15,6 @@ const colors = Array.from({ length: colorSteps + 1 }, (_, step) =>
     return `rgb(${channels.join(',')})`;
   }),
 ).flat();
-const trimColor = colors.push('#fff0d8') - 1;
 const tau = 2 * Math.PI;
 
 type Point = { x: number; y: number; cell: number };
@@ -82,7 +81,6 @@ export function mountChristmasArt(scene: HTMLElement) {
   const tree = maskPoints(treeMask, treeWidth, treeHeight, { x: 114, y: 12 }, 4.9);
   const yoga = maskPoints(poseMask, poseWidth, poseHeight, { x: 57, y: 55 }, 6.35);
   const garments = atob(garmentMask);
-  const hatTrim = atob(hatTrimMask);
   const count = Math.max(tree.length, yoga.length);
   const particles = Array.from({ length: count }, (_, index) => {
     const treeIndex = Math.floor(index * tree.length / count);
@@ -94,7 +92,6 @@ export function mountChristmasArt(scene: HTMLElement) {
       tree: tree[treeIndex],
       pose,
       garment: Boolean(garments.charCodeAt(maskByte) & maskBit),
-      trim: Boolean(hatTrim.charCodeAt(maskByte) & maskBit),
       treeExtra: treeIndex === Math.floor((index - 1) * tree.length / count),
       poseExtra: poseIndex === Math.floor((index - 1) * yoga.length / count),
       glyph: Math.floor(random(index + 200) * glyphs.length),
@@ -188,18 +185,11 @@ export function mountChristmasArt(scene: HTMLElement) {
         rightEdge[band] = Math.max(rightEdge[band], glyphX + 5);
       }
 
-      const trim = particle.trim ? smooth((mixing - .6) / .4) : 0;
       const color = Math.round(mixing * colorSteps) * 3
         + (tone + glow * .62 > .66 ? 2 : tone + glow * .62 > .14 ? 1 : 0);
       const size = 8.7 + mixing * 1.6 + fabric * 1.25;
-      if (trim < 1) {
-        context.globalAlpha = alpha * (1 - trim);
-        glyph(glyphX, glyphY, color, particle.glyph, size);
-      }
-      if (trim > 0) {
-        context.globalAlpha = alpha * trim;
-        glyph(glyphX, glyphY, trimColor, particle.glyph, size);
-      }
+      context.globalAlpha = alpha;
+      glyph(glyphX, glyphY, color, particle.glyph, size);
     }
 
     context.globalAlpha = 1;
