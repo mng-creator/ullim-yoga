@@ -7,8 +7,8 @@
       <div class="christmas-controls">
         <audio loop preload="none" src="/audio/ullim-silent-night.mp3"></audio>
         <button class="music-toggle" type="button" aria-pressed="false" hidden>캐럴 재생</button>
-        <button class="motion-toggle" type="button" aria-pressed="false" hidden>
-          모션 일시정지
+        <button class="motion-toggle" type="button" aria-label="모션 일시정지" aria-pressed="false" hidden>
+          <span class="motion-icon" aria-hidden="true"></span>
         </button>
       </div>
     </div>
@@ -82,6 +82,29 @@
     color: #f5deb0;
     font-size: 12px;
     cursor: pointer;
+  }
+
+  .christmas-controls .motion-toggle {
+    width: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .motion-icon {
+    display: inline-block;
+    width: 10px;
+    height: 12px;
+    border-inline: 2px solid currentColor;
+    vertical-align: middle;
+  }
+
+  .motion-toggle[aria-pressed="true"] .motion-icon {
+    width: 0;
+    height: 0;
+    border: 6px solid transparent;
+    border-left: 9px solid currentColor;
+    border-right: 0;
   }
 
   @media (max-width: 700px) {

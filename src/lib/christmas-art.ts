@@ -197,7 +197,7 @@ export function mountChristmasArt(scene: HTMLElement) {
   toggle.addEventListener('click', () => {
     paused = !paused;
     toggle.setAttribute('aria-pressed', String(paused));
-    toggle.textContent = paused ? '모션 재생' : '모션 일시정지';
+    toggle.setAttribute('aria-label', paused ? '모션 재생' : '모션 일시정지');
     sync();
   });
   motion.addEventListener('change', sync);
