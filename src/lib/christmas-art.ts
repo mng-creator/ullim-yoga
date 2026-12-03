@@ -1,5 +1,5 @@
 import { treeHeight, treeMask, treeWidth } from '../data/christmas-tree';
-import { poseHeight, poseMask, poseWidth } from '../data/christmas-pose';
+import { garmentMask, poseHeight, poseMask, poseWidth } from '../data/christmas-pose';
 
 const width = 540;
 const height = 520;
@@ -17,7 +17,7 @@ const colors = Array.from({ length: colorSteps + 1 }, (_, step) =>
 ).flat();
 const tau = 2 * Math.PI;
 
-type Point = { x: number; y: number };
+type Point = { x: number; y: number; cell: number };
 
 function random(index: number) {
   const value = Math.sin(index * 127.1 + 311.7) * 43758.5453;
@@ -34,7 +34,7 @@ function maskPoints(mask: string, columns: number, rows: number, origin: Point, 
   const points: Point[] = [];
   for (let i = 0; i < columns * rows; i++) {
     if (!(bits.charCodeAt(i >> 3) & (1 << (i & 7)))) continue;
-    points.push({ x: origin.x + (i % columns) * step, y: origin.y + Math.floor(i / columns) * step });
+    points.push({ x: origin.x + (i % columns) * step, y: origin.y + Math.floor(i / columns) * step, cell: i });
   }
   return points;
 }
@@ -80,11 +80,14 @@ export function mountChristmasArt(scene: HTMLElement) {
 
   const tree = maskPoints(treeMask, treeWidth, treeHeight, { x: 114, y: 12 }, 4.9);
   const yoga = maskPoints(poseMask, poseWidth, poseHeight, { x: 57, y: 55 }, 6.35);
+  const garments = atob(garmentMask);
   const particles = tree.map((point, index) => {
     const poseIndex = Math.floor(index * yoga.length / tree.length);
+    const pose = yoga[poseIndex];
     return {
       tree: point,
-      pose: yoga[poseIndex],
+      pose,
+      garment: Boolean(garments.charCodeAt(pose.cell >> 3) & (1 << (pose.cell & 7))),
       extra: poseIndex === Math.floor((index - 1) * yoga.length / tree.length),
       glyph: Math.floor(random(index + 200) * glyphs.length),
       tone: random(index + 800),
@@ -166,7 +169,8 @@ export function mountChristmasArt(scene: HTMLElement) {
 
       const glow = lightStrength * Math.exp(-((y - lightY) ** 2) / 1800)
         * (.55 + .45 * Math.cos(x / 42 + y / 66));
-      context.globalAlpha = opacity * Math.min(1, .56 + tone * .26 + shimmer * .14 + glow * .31);
+      const fabric = particle.garment ? mixing : 0;
+      context.globalAlpha = opacity * Math.min(1, .56 + tone * .26 + shimmer * .14 + glow * .31 + fabric * .12);
       const glyphX = x + Math.sin((tree.y + pose.y) / 110 + drift * tau) * arc * (10 + drift * 18);
       const glyphY = y - arc * (9 + drift * 22);
       const band = Math.floor(glyphY / bandHeight);
@@ -179,7 +183,7 @@ export function mountChristmasArt(scene: HTMLElement) {
         glyphX, glyphY,
         Math.round(mixing * colorSteps) * 3 + (tone + glow * .62 > .66 ? 2 : tone + glow * .62 > .14 ? 1 : 0),
         particle.glyph,
-        8.7 + mixing * 1.6,
+        8.7 + mixing * 1.6 + fabric * 1.25,
       );
     }
 
