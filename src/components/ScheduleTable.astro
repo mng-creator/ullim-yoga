@@ -10,7 +10,7 @@ const scheduleByDay = days.map((day) => ({
 }));
 
 const isSoundBath = (className: string) =>
-  className === '사운드배스';
+  className === '사운드 배스';
 
 const endTime = (time: string, className: string) => {
   const [hour, minute] = time.split(':').map(Number);
@@ -104,7 +104,7 @@ const timetableAlt = scheduleByDay.map(({ classes }, index) => {
         aria-hidden="true"
       ></span>
 
-      <span lang="en">YOGA (60min)</span>
+      <span lang="en">YOGA (60 min)</span>
     </div>
 
     <div class="legend-item">
@@ -113,7 +113,7 @@ const timetableAlt = scheduleByDay.map(({ classes }, index) => {
         aria-hidden="true"
       ></span>
 
-      <span lang="en">SOUNDBATH (30min)</span>
+      <span lang="en">SOUND BATH (30 min)</span>
     </div>
 
   </div>
@@ -208,7 +208,7 @@ const timetableAlt = scheduleByDay.map(({ classes }, index) => {
   <!-- NOTES -->
   <div class="schedule-note">
     <p>수업 일정은 스튜디오 운영 상황에 따라 변경될 수 있습니다.</p>
-    <p>사운드배스는 예약제로 운영합니다.</p>
+    <p>사운드 배스는 예약제로 운영합니다.</p>
   </div>
 
 

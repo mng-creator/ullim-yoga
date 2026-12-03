@@ -23,7 +23,7 @@ export const schedule: ScheduleItem[] = [
 
   { id: 'tue-1830', day: 'tue', time: '18:30', className: '아로마' },
   { id: 'tue-2000', day: 'tue', time: '20:00', className: '테라피' },
-  { id: 'tue-2110', day: 'tue', time: '21:10', className: '사운드배스' },
+  { id: 'tue-2110', day: 'tue', time: '21:10', className: '사운드 배스' },
 
   { id: 'wed-2000', day: 'wed', time: '20:00', className: '소마' },
 
@@ -32,7 +32,7 @@ export const schedule: ScheduleItem[] = [
 
   { id: 'fri-1830', day: 'fri', time: '18:30', className: '싱잉볼' },
   { id: 'fri-2000', day: 'fri', time: '20:00', className: '하타' },
-  { id: 'fri-2110', day: 'fri', time: '21:10', className: '사운드배스' },
+  { id: 'fri-2110', day: 'fri', time: '21:10', className: '사운드 배스' },
 
-  { id: 'sun-1830', day: 'sun', time: '18:30', className: '사운드배스' },
+  { id: 'sun-1830', day: 'sun', time: '18:30', className: '사운드 배스' },
 ];
