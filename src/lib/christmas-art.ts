@@ -33,7 +33,7 @@ function maskPoints(mask: string, columns: number, rows: number, origin: Point, 
 export function mountChristmasArt(scene: HTMLElement) {
   const canvas = scene.querySelector<HTMLCanvasElement>('.christmas-shape');
   const hero = scene.closest<HTMLElement>('.christmas-hero');
-  const stars = hero?.querySelector<HTMLCanvasElement>('.christmas-stars');
+  const stars = hero?.querySelector<HTMLCanvasElement>('.christmas-snow');
   const sky = stars?.getContext('2d');
   const toggle = scene.querySelector<HTMLButtonElement>('.motion-toggle');
   const context = canvas?.getContext('2d');
@@ -82,35 +82,40 @@ export function mountChristmasArt(scene: HTMLElement) {
       drift: random(index + 1300),
     };
   });
-  const starGlyphs = ['+', '*', '.', '·', ':'];
-  const sparkles = Array.from({ length: 112 }, (_, i) => ({
-    x: .035 + .93 * random(i + 2900),
-    y: .035 + .9 * random(i + 3100),
-    speed: .45 + random(i + 3300) * 1.05,
-    phase: random(i + 3500) * tau,
-    glyph: starGlyphs[i % starGlyphs.length],
-    size: i % 17 === 0 ? 19 : 7 + random(i + 3700) * 5,
+  const snowflakes = Array.from({ length: 95 }, (_, index) => ({
+    x: random(index + 2900),
+    y: random(index + 3100),
+    speed: 12 + random(index + 3300) * 23,
+    phase: random(index + 3500) * tau,
+    glyph: index % 3 === 0 ? '+' : '*',
+    size: 7 + random(index + 3700) * 5,
   }));
   let skyWidth = 0;
   let skyHeight = 0;
+  let safeLeft = 0;
+  let safeRight = 0;
+  let safeTop = 0;
+  let safeBottom = 0;
 
   function drawSky(elapsed: number) {
     if (!skyWidth || !skyHeight) return;
     sky.clearRect(0, 0, skyWidth, skyHeight);
     const seconds = elapsed / 1000;
-    const count = skyWidth < 600 ? 59 : sparkles.length;
+    const count = skyWidth < 600 ? 42 : snowflakes.length;
     sky.textAlign = 'center';
     sky.textBaseline = 'middle';
+    sky.fillStyle = '#eef3f8';
 
-    for (let i = 0; i < count; i++) {
-      const star = sparkles[i];
-      const shimmer = (.5 + .5 * Math.sin(seconds * star.speed + star.phase)) ** 5;
-      const x = star.x * skyWidth;
-      const y = star.y * skyHeight;
-      sky.globalAlpha = .12 + shimmer * (star.size > 15 ? .81 : .57);
-      sky.fillStyle = star.size > 15 ? '#ffedcb' : '#d9e7ea';
-      sky.font = `${star.size}px monospace`;
-      sky.fillText(star.glyph, x, y);
+    for (let index = 0; index < count; index++) {
+      const flake = snowflakes[index];
+      const x = flake.x * skyWidth + Math.sin(seconds * .6 + flake.phase) * 11;
+      const y = (flake.y * (skyHeight + 24) + seconds * flake.speed) % (skyHeight + 24) - 12;
+      // Reserve the center occupied by either silhouette, with a soft edge around the gap.
+      const distance = Math.max(safeLeft - x, x - safeRight, safeTop - y, y - safeBottom);
+      if (distance <= 0) continue;
+      sky.globalAlpha = (.26 + flake.size * .027) * smooth(distance / 26);
+      sky.font = `${flake.size}px monospace`;
+      sky.fillText(flake.glyph, x, y);
     }
     sky.globalAlpha = 1;
   }
@@ -178,21 +183,28 @@ export function mountChristmasArt(scene: HTMLElement) {
     }
   }
 
-  function fadeStars() {
+  function updateScroll() {
     const bounds = hero.getBoundingClientRect();
     stars.style.opacity = String(1 - smooth(-bounds.top / Math.max(1, bounds.height * .72)));
+    hero.toggleAttribute('data-santa-visible', window.scrollY >= 48 && bounds.bottom > 56);
   }
 
   new ResizeObserver(() => {
     skyWidth = stars.clientWidth;
     skyHeight = stars.clientHeight;
+    const frame = canvas.getBoundingClientRect();
+    const bounds = hero.getBoundingClientRect();
+    safeLeft = frame.left - bounds.left + frame.width * .08;
+    safeRight = frame.right - bounds.left - frame.width * .08;
+    safeTop = frame.top - bounds.top + frame.height * .012;
+    safeBottom = frame.bottom - bounds.top - frame.height * .012;
     stars.width = Math.round(skyWidth * density);
     stars.height = Math.round(skyHeight * density);
     sky.setTransform(density, 0, 0, density, 0, 0);
     drawSky(elapsed);
-    fadeStars();
+    updateScroll();
   }).observe(hero);
-  window.addEventListener('scroll', fadeStars, { passive: true });
+  window.addEventListener('scroll', updateScroll, { passive: true });
 
   toggle.addEventListener('click', () => {
     paused = !paused;

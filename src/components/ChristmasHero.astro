@@ -1,5 +1,9 @@
+---
+const presents = [-28, 14, 29, -13, 43, 2, 53, -21, 23, 36];
+const presentColors = ['#bb414e', '#54866c', '#c6914f'];
+---
 <div class="christmas-hero">
-  <canvas class="christmas-stars" aria-hidden="true"></canvas>
+  <canvas class="christmas-snow" aria-hidden="true"></canvas>
   <div class="christmas-layout page-shell">
     <h1 class="sr-only">울림요가 스튜디오</h1>
     <div class="christmas-art">
@@ -17,7 +21,13 @@
     <div class="santa-walk">
       <div class="santa-sprite"></div>
       <div class="santa-reaction"></div>
-      <span class="santa-gift"></span><span class="santa-gift"></span><span class="santa-gift"></span>
+      <div class="santa-empty"></div>
+      {presents.map((distance, index) => (
+        <span
+          class="santa-gift"
+          style={`--gift-x: ${distance}px; --gift-color: ${presentColors[index % presentColors.length]}; --throw-offset: calc(var(--santa-offset) + ${(index * .19).toFixed(2)}s)`}
+        ></span>
+      ))}
     </div>
   </div>
 </div>
@@ -58,7 +68,7 @@
     width: min(100%, 660px, 65svh);
   }
 
-  .christmas-stars {
+  .christmas-snow {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -133,31 +143,35 @@
     height: 130px;
     overflow: hidden;
     pointer-events: none;
+    visibility: hidden;
   }
 
+  .christmas-hero[data-santa-visible] .santa-lane { visibility: visible; }
+
   .santa-walk {
-    --santa-cycle: 112s;
-    --santa-offset: -31s;
+    --santa-cycle: 128s;
+    --santa-offset: -35s;
     position: absolute;
     bottom: 88px;
     left: 0;
-    width: 42px;
-    height: 33.25px;
+    width: 33px;
+    height: 26.125px;
     pointer-events: none;
     animation: santa-trudge var(--santa-cycle) linear var(--santa-offset) infinite;
   }
 
   .santa-sprite,
-  .santa-reaction {
+  .santa-reaction,
+  .santa-empty {
     position: absolute;
     inset: 0;
-    background: url('/images/seasonal/pixel-santa.png?v=3') 0 0 / 500% 100% no-repeat;
+    background: url('/images/seasonal/pixel-santa.png?v=4') 0 0 / 800% 100% no-repeat;
     image-rendering: pixelated;
   }
 
   .santa-sprite {
     animation:
-      santa-step 1650ms steps(1, end) infinite,
+      santa-step 1970ms steps(1, end) infinite,
       santa-hide-walk var(--santa-cycle) steps(1, end) var(--santa-offset) infinite;
   }
 
@@ -170,8 +184,8 @@
 
   .santa-gift {
     position: absolute;
-    top: 15px;
-    left: 32px;
+    top: 12px;
+    left: 24px;
     width: 8px;
     height: 8px;
     opacity: 0;
@@ -182,46 +196,85 @@
     animation: santa-throw var(--santa-cycle) linear var(--throw-offset, var(--santa-offset)) infinite;
   }
 
-  .santa-gift:nth-of-type(2) {
-    --gift-color: #54866c;
-    --gift-x: 19px;
-    --throw-offset: -30.65s;
+  .santa-empty {
+    opacity: 0;
+    animation:
+      santa-light-step 760ms steps(1, end) infinite,
+      santa-show-light var(--santa-cycle) steps(1, end) var(--santa-offset) infinite;
   }
 
-  .santa-gift:nth-of-type(3) {
-    --gift-color: #c6914f;
-    --gift-x: 49px;
-    --throw-offset: -30.3s;
+  .santa-sprite::after,
+  .santa-reaction::after {
+    position: absolute;
+    top: -6px;
+    right: 0;
+    font: 9px/1 monospace;
   }
 
-  .christmas-hero:has(.motion-toggle[aria-pressed="true"])
-    :is(.santa-walk, .santa-sprite, .santa-reaction, .santa-gift) {
+  .santa-sprite::after {
+    content: '·’';
+    color: #a5d4ec;
+    animation: santa-sweat 930ms steps(1, end) infinite;
+  }
+
+  .santa-reaction::after {
+    content: '💢';
+    font-size: 9px;
+    animation: santa-fume var(--santa-cycle) steps(1, end) var(--santa-offset) infinite;
+  }
+
+  .christmas-hero:not([data-santa-visible]) .santa-lane *,
+  .christmas-hero:has(.motion-toggle[aria-pressed="true"]) .santa-lane *,
+  .christmas-hero:not([data-santa-visible]) .santa-lane *::after,
+  .christmas-hero:has(.motion-toggle[aria-pressed="true"]) .santa-lane *::after {
     animation-play-state: paused;
+  }
+
+  @keyframes santa-sweat {
+    0%, 100% { opacity: 0; transform: translate(0, 0); }
+    24% { opacity: 1; transform: translate(2px, -1px); }
+    65% { opacity: .7; transform: translate(5px, 3px); }
+  }
+
+  @keyframes santa-fume {
+    0%, 37% { opacity: 0; }
+    33% { opacity: 1; }
   }
 
   @keyframes santa-trudge {
     0% { transform: translateX(-48px); }
     15% { transform: translateX(12vw); }
     19% { transform: translateX(12vw); }
-    33%, 43% { transform: translateX(43vw); }
-    100% { transform: translateX(calc(100vw + 48px)); }
+    33%, 41% { transform: translateX(43vw); }
+    75%, 100% { transform: translateX(calc(100vw + 48px)); }
   }
 
   @keyframes santa-step {
     0% { background-position-x: 0%; }
-    34% { background-position-x: 25%; }
-    67% { background-position-x: 50%; }
+    34% { background-position-x: 14.2857%; }
+    67% { background-position-x: 28.5714%; }
   }
 
   @keyframes santa-hide-walk {
-    0%, 43% { opacity: 1; }
-    33% { opacity: 0; }
+    0% { opacity: 1; }
+    33%, 100% { opacity: 0; }
   }
 
   @keyframes santa-anger {
-    0%, 43% { opacity: 0; }
-    33% { opacity: 1; background-position-x: 75%; }
-    37% { opacity: 1; background-position-x: 100%; }
+    0%, 41% { opacity: 0; }
+    33% { opacity: 1; background-position-x: 42.8571%; }
+    37% { opacity: 1; background-position-x: 57.1429%; }
+  }
+
+  @keyframes santa-light-step {
+    0% { background-position-x: 71.4286%; }
+    34% { background-position-x: 85.7143%; }
+    67% { background-position-x: 100%; }
+  }
+
+  @keyframes santa-show-light {
+    0% { opacity: 0; }
+    41%, 100% { opacity: 1; }
   }
 
   @keyframes santa-stomp {
@@ -240,7 +293,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .santa-walk { left: 16%; }
-    .santa-walk, .santa-sprite, .santa-reaction, .santa-gift { animation: none; }
+    .santa-lane *, .santa-lane *::after { animation: none; }
   }
 
   @media (max-width: 700px) {
@@ -254,6 +307,9 @@
     .christmas-art {
       width: min(100%, 465px, 68svh);
     }
+
+    .santa-walk { width: 26px; height: 20.58px; }
+    .santa-gift { top: 9px; left: 19px; width: 6px; height: 6px; }
 
     .christmas-controls {
       position: static;
