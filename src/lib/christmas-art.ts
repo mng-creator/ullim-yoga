@@ -5,7 +5,16 @@ const width = 540;
 const height = 520;
 const cycle = 15400;
 const glyphs = 'YOGA+*01';
-const colors = ['#b99367', '#d9bc8c', '#ffedcb'];
+const treeColors = [[53, 121, 80], [94, 167, 114], [165, 219, 155]];
+const poseColors = [[158, 48, 60], [223, 86, 93], [255, 161, 146]];
+const colorSteps = 12;
+const colors = Array.from({ length: colorSteps + 1 }, (_, step) =>
+  treeColors.map((rgb, tone) => {
+    const channels = rgb.map((value, channel) =>
+      Math.round(value + (poseColors[tone][channel] - value) * step / colorSteps));
+    return `rgb(${channels.join(',')})`;
+  }),
+).flat();
 const tau = 2 * Math.PI;
 
 type Point = { x: number; y: number };
@@ -82,13 +91,13 @@ export function mountChristmasArt(scene: HTMLElement) {
       drift: random(index + 1300),
     };
   });
-  const snowflakes = Array.from({ length: 95 }, (_, index) => ({
+  const snowflakes = Array.from({ length: 285 }, (_, index) => ({
     x: random(index + 2900),
     y: random(index + 3100),
     speed: 12 + random(index + 3300) * 23,
     phase: random(index + 3500) * tau,
     glyph: index % 3 === 0 ? '+' : '*',
-    size: 7 + random(index + 3700) * 5,
+    size: 5 + random(index + 3700) * 6,
   }));
   let skyWidth = 0;
   let skyHeight = 0;
@@ -101,7 +110,7 @@ export function mountChristmasArt(scene: HTMLElement) {
     if (!skyWidth || !skyHeight) return;
     sky.clearRect(0, 0, skyWidth, skyHeight);
     const seconds = elapsed / 1000;
-    const count = skyWidth < 600 ? 42 : snowflakes.length;
+    const count = skyWidth < 600 ? 150 : snowflakes.length;
     sky.textAlign = 'center';
     sky.textBaseline = 'middle';
     sky.fillStyle = '#eef3f8';
@@ -113,7 +122,7 @@ export function mountChristmasArt(scene: HTMLElement) {
       // Reserve the center occupied by either silhouette, with a soft edge around the gap.
       const distance = Math.max(safeLeft - x, x - safeRight, safeTop - y, y - safeBottom);
       if (distance <= 0) continue;
-      sky.globalAlpha = (.26 + flake.size * .027) * smooth(distance / 26);
+      sky.globalAlpha = (.22 + flake.size * .025) * smooth(distance / 26);
       sky.font = `${flake.size}px monospace`;
       sky.fillText(flake.glyph, x, y);
     }
@@ -130,7 +139,7 @@ export function mountChristmasArt(scene: HTMLElement) {
 
     for (const particle of particles) {
       const { tree, pose, tone, drift } = particle;
-      // Stagger neighboring paths from bottom to top, with no change of palette mid-flight.
+      // Stagger neighboring paths from bottom to top, blending both palettes in flight.
       const delay = (1 - tree.y / height) * .52 + drift * .18;
       const mixing = smooth((time - 3.1 - delay) / 3.4)
         * (1 - smooth((time - 9.25 - delay) / 3.8));
@@ -147,7 +156,7 @@ export function mountChristmasArt(scene: HTMLElement) {
       glyph(
         x + Math.sin((tree.y + pose.y) / 110 + drift * tau) * arc * (10 + drift * 18),
         y - arc * (9 + drift * 22),
-        tone + glow * .62 > .66 ? 2 : tone + glow * .62 > .14 ? 1 : 0,
+        Math.round(mixing * colorSteps) * 3 + (tone + glow * .62 > .66 ? 2 : tone + glow * .62 > .14 ? 1 : 0),
         particle.glyph,
         8.7 + mixing * 1.6,
       );
@@ -186,7 +195,6 @@ export function mountChristmasArt(scene: HTMLElement) {
   function updateScroll() {
     const bounds = hero.getBoundingClientRect();
     stars.style.opacity = String(1 - smooth(-bounds.top / Math.max(1, bounds.height * .72)));
-    hero.toggleAttribute('data-santa-visible', window.scrollY >= 48 && bounds.bottom > 56);
   }
 
   new ResizeObserver(() => {

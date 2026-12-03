@@ -143,14 +143,11 @@ const presentColors = ['#bb414e', '#54866c', '#c6914f'];
     height: 130px;
     overflow: hidden;
     pointer-events: none;
-    visibility: hidden;
   }
 
-  .christmas-hero[data-santa-visible] .santa-lane { visibility: visible; }
-
   .santa-walk {
-    --santa-cycle: 128s;
-    --santa-offset: -35s;
+    --santa-cycle: 48s;
+    --santa-offset: -10s;
     position: absolute;
     bottom: 88px;
     left: 0;
@@ -223,9 +220,7 @@ const presentColors = ['#bb414e', '#54866c', '#c6914f'];
     animation: santa-fume var(--santa-cycle) steps(1, end) var(--santa-offset) infinite;
   }
 
-  .christmas-hero:not([data-santa-visible]) .santa-lane *,
   .christmas-hero:has(.motion-toggle[aria-pressed="true"]) .santa-lane *,
-  .christmas-hero:not([data-santa-visible]) .santa-lane *::after,
   .christmas-hero:has(.motion-toggle[aria-pressed="true"]) .santa-lane *::after {
     animation-play-state: paused;
   }
@@ -237,16 +232,15 @@ const presentColors = ['#bb414e', '#54866c', '#c6914f'];
   }
 
   @keyframes santa-fume {
-    0%, 37% { opacity: 0; }
-    33% { opacity: 1; }
+    0%, 50% { opacity: 0; }
+    47.5% { opacity: 1; }
   }
 
   @keyframes santa-trudge {
-    0% { transform: translateX(-48px); }
-    15% { transform: translateX(12vw); }
-    19% { transform: translateX(12vw); }
-    33%, 41% { transform: translateX(43vw); }
-    75%, 100% { transform: translateX(calc(100vw + 48px)); }
+    0% { transform: translateX(-38px); }
+    47.5%, 55% { transform: translateX(43vw); }
+    73% { transform: translateX(78vw); }
+    98%, 100% { transform: translateX(calc(100vw + 38px)); }
   }
 
   @keyframes santa-step {
@@ -256,14 +250,15 @@ const presentColors = ['#bb414e', '#54866c', '#c6914f'];
   }
 
   @keyframes santa-hide-walk {
-    0% { opacity: 1; }
-    33%, 100% { opacity: 0; }
+    0%, 77%, 100% { opacity: 1; }
+    47.5% { opacity: 0; }
+    72% { opacity: 0; animation-timing-function: linear; }
   }
 
   @keyframes santa-anger {
-    0%, 41% { opacity: 0; }
-    33% { opacity: 1; background-position-x: 42.8571%; }
-    37% { opacity: 1; background-position-x: 57.1429%; }
+    0%, 55% { opacity: 0; }
+    47.5% { opacity: 1; background-position-x: 42.8571%; }
+    50% { opacity: 1; background-position-x: 57.1429%; }
   }
 
   @keyframes santa-light-step {
@@ -273,8 +268,9 @@ const presentColors = ['#bb414e', '#54866c', '#c6914f'];
   }
 
   @keyframes santa-show-light {
-    0% { opacity: 0; }
-    41%, 100% { opacity: 1; }
+    0%, 77%, 100% { opacity: 0; }
+    55% { opacity: 1; }
+    72% { opacity: 1; animation-timing-function: linear; }
   }
 
   @keyframes santa-stomp {
@@ -284,11 +280,11 @@ const presentColors = ['#bb414e', '#54866c', '#c6914f'];
   }
 
   @keyframes santa-throw {
-    0%, 37% { opacity: 0; transform: translate(0, 0); }
-    37.12% { opacity: 1; transform: translate(5px, -11px) rotate(12deg); }
-    37.5% { opacity: 1; transform: translate(calc(var(--gift-x, 33px) * .6), 7px) rotate(45deg); }
-    38.05% { opacity: 1; transform: translate(var(--gift-x, 33px), 56px) rotate(125deg); }
-    38.38%, 100% { opacity: 0; transform: translate(var(--gift-x, 33px), 89px) rotate(160deg); }
+    0%, 50% { opacity: 0; transform: translate(0, 0); }
+    50.18% { opacity: 1; transform: translate(5px, -11px) rotate(12deg); }
+    50.68% { opacity: 1; transform: translate(calc(var(--gift-x, 33px) * .6), 7px) rotate(45deg); }
+    51.3% { opacity: 1; transform: translate(var(--gift-x, 33px), 56px) rotate(125deg); }
+    51.43%, 100% { opacity: 0; transform: translate(var(--gift-x, 33px), 89px) rotate(160deg); }
   }
 
   @media (prefers-reduced-motion: reduce) {
