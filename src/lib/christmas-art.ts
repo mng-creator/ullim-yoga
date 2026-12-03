@@ -1,5 +1,5 @@
 import { treeHeight, treeMask, treeWidth } from '../data/christmas-tree';
-import { garmentMask, poseHeight, poseMask, poseWidth } from '../data/christmas-pose';
+import { garmentMask, hatTrimMask, poseHeight, poseMask, poseWidth } from '../data/christmas-pose';
 
 const width = 540;
 const height = 520;
@@ -15,6 +15,7 @@ const colors = Array.from({ length: colorSteps + 1 }, (_, step) =>
     return `rgb(${channels.join(',')})`;
   }),
 ).flat();
+const trimColor = colors.push('#fff0d8') - 1;
 const tau = 2 * Math.PI;
 
 type Point = { x: number; y: number; cell: number };
@@ -81,14 +82,21 @@ export function mountChristmasArt(scene: HTMLElement) {
   const tree = maskPoints(treeMask, treeWidth, treeHeight, { x: 114, y: 12 }, 4.9);
   const yoga = maskPoints(poseMask, poseWidth, poseHeight, { x: 57, y: 55 }, 6.35);
   const garments = atob(garmentMask);
-  const particles = tree.map((point, index) => {
-    const poseIndex = Math.floor(index * yoga.length / tree.length);
+  const hatTrim = atob(hatTrimMask);
+  const count = Math.max(tree.length, yoga.length);
+  const particles = Array.from({ length: count }, (_, index) => {
+    const treeIndex = Math.floor(index * tree.length / count);
+    const poseIndex = Math.floor(index * yoga.length / count);
     const pose = yoga[poseIndex];
+    const maskByte = pose.cell >> 3;
+    const maskBit = 1 << (pose.cell & 7);
     return {
-      tree: point,
+      tree: tree[treeIndex],
       pose,
-      garment: Boolean(garments.charCodeAt(pose.cell >> 3) & (1 << (pose.cell & 7))),
-      extra: poseIndex === Math.floor((index - 1) * yoga.length / tree.length),
+      garment: Boolean(garments.charCodeAt(maskByte) & maskBit),
+      trim: Boolean(hatTrim.charCodeAt(maskByte) & maskBit),
+      treeExtra: treeIndex === Math.floor((index - 1) * tree.length / count),
+      poseExtra: poseIndex === Math.floor((index - 1) * yoga.length / count),
       glyph: Math.floor(random(index + 200) * glyphs.length),
       tone: random(index + 800),
       drift: random(index + 1300),
@@ -164,13 +172,14 @@ export function mountChristmasArt(scene: HTMLElement) {
       const x = tree.x + (pose.x - tree.x) * mixing;
       const y = tree.y + (pose.y - tree.y) * mixing;
       const shimmer = (.5 + .5 * Math.sin(elapsed / 840 + y / 34 + drift * tau)) ** 6;
-      const opacity = particle.extra ? 1 - smooth((mixing - .56) / .44) : 1;
+      const opacity = (particle.treeExtra ? smooth(mixing / .44) : 1)
+        * (particle.poseExtra ? 1 - smooth((mixing - .56) / .44) : 1);
       if (opacity === 0) continue;
 
       const glow = lightStrength * Math.exp(-((y - lightY) ** 2) / 1800)
         * (.55 + .45 * Math.cos(x / 42 + y / 66));
       const fabric = particle.garment ? mixing : 0;
-      context.globalAlpha = opacity * Math.min(1, .56 + tone * .26 + shimmer * .14 + glow * .31 + fabric * .12);
+      const alpha = opacity * Math.min(1, .56 + tone * .26 + shimmer * .14 + glow * .31 + fabric * .12);
       const glyphX = x + Math.sin((tree.y + pose.y) / 110 + drift * tau) * arc * (10 + drift * 18);
       const glyphY = y - arc * (9 + drift * 22);
       const band = Math.floor(glyphY / bandHeight);
@@ -179,12 +188,18 @@ export function mountChristmasArt(scene: HTMLElement) {
         rightEdge[band] = Math.max(rightEdge[band], glyphX + 5);
       }
 
-      glyph(
-        glyphX, glyphY,
-        Math.round(mixing * colorSteps) * 3 + (tone + glow * .62 > .66 ? 2 : tone + glow * .62 > .14 ? 1 : 0),
-        particle.glyph,
-        8.7 + mixing * 1.6 + fabric * 1.25,
-      );
+      const trim = particle.trim ? smooth((mixing - .6) / .4) : 0;
+      const color = Math.round(mixing * colorSteps) * 3
+        + (tone + glow * .62 > .66 ? 2 : tone + glow * .62 > .14 ? 1 : 0);
+      const size = 8.7 + mixing * 1.6 + fabric * 1.25;
+      if (trim < 1) {
+        context.globalAlpha = alpha * (1 - trim);
+        glyph(glyphX, glyphY, color, particle.glyph, size);
+      }
+      if (trim > 0) {
+        context.globalAlpha = alpha * trim;
+        glyph(glyphX, glyphY, trimColor, particle.glyph, size);
+      }
     }
 
     context.globalAlpha = 1;
