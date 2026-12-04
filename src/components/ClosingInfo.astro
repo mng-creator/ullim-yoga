@@ -10,7 +10,7 @@ const message = {
     <h2 id="closing-title">
       <span class="closing-title-default">{message.title}</span>
       <span class="closing-title-christmas">
-        <span lang="en"><span class="christmas-greeting-red">Merry Christmas</span> &amp; <span class="christmas-greeting-green">Happy New Yoga!</span></span>
+        <span lang="en"><span class="christmas-greeting-red">Merry Christmas</span><br /><span class="christmas-greeting-green">Happy New Yoga!</span></span>
         <span class="closing-christmas-caption">12월도 울림요가와 함께하세요.</span>
       </span>
     </h2>
@@ -35,12 +35,25 @@ const message = {
     </div>
   </div>
 </section>
+<footer class="music-credit page-shell">
+  <span lang="en"><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100187">Jingle Bells</a> · Kevin MacLeod</span>
+  · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 음량 조정 및 변환
+</footer>
 <style>
   .closing-info {
     --strip-pink: #f7ecee;
     --strip-sage: #dce2d3;
     padding-block: clamp(88px, 9vw, 144px) clamp(144px, 15vw, 224px);
   }
+  .music-credit {
+    display: none;
+    padding-block: 0 96px;
+    color: var(--color-muted);
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+  :global(html[data-christmas]) .music-credit { display: block; }
   .closing-title-christmas { display: none; }
   :global(html[data-christmas]) .closing-title-default { display: none; }
   :global(html[data-christmas]) .closing-title-christmas {

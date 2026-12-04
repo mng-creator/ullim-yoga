@@ -9,10 +9,6 @@ const presentColors = ['#bb414e', '#54866c', '#c6914f'];
     <div class="christmas-art">
       <canvas class="christmas-shape" width="540" height="520" role="img" aria-label="별과 HAPPY new YOGA 글자, 받침으로 이루어진 문자 트리가 산타 모자를 쓴 요가 자세로 바뀌는 모습"></canvas>
       <div class="christmas-controls">
-        <p class="music-credit">
-          <span lang="en"><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100187">Jingle Bells</a> by Kevin MacLeod</span><br />
-          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 웹 재생용 음량 조정 및 변환
-        </p>
         <audio loop preload="none" src="/audio/jingle-bells-kevin-macleod.mp3"></audio>
         <button class="music-toggle" type="button" aria-label="캐럴 소리 켜기" aria-pressed="false" hidden><span aria-hidden="true">♪</span></button>
         <button class="motion-toggle" type="button" aria-label="모션 일시정지" aria-pressed="false" hidden>
@@ -91,19 +87,11 @@ const presentColors = ['#bb414e', '#54866c', '#c6914f'];
   .christmas-controls {
     position: absolute;
     right: 0;
-    left: 0;
     bottom: 0;
     display: flex;
     justify-content: flex-end;
     align-items: center;
     gap: 8px;
-  }
-
-  .music-credit {
-    margin: 0 auto 0 0;
-    color: var(--color-muted);
-    font-size: 11px;
-    line-height: 1.45;
   }
 
   .christmas-controls button {
