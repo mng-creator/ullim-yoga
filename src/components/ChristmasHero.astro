@@ -17,14 +17,17 @@ const presentColors = ['#bb414e', '#54866c', '#c6914f'];
       </div>
     </div>
   </div>
-  <div class="santa-lane" aria-hidden="true">
+  <div class="santa-lane">
     <div class="santa-walk">
-      <div class="santa-sprite"></div>
-      <div class="santa-reaction"></div>
-      <div class="santa-empty"></div>
+      <div class="santa-sprite" aria-hidden="true"></div>
+      <div class="santa-reaction" aria-hidden="true"></div>
+      <div class="santa-empty" aria-hidden="true"></div>
+      <div class="santa-tap-pose" aria-hidden="true"></div>
+      <button class="santa-tap" type="button" aria-label="산타를 폴짝 뛰게 하기" hidden></button>
       {presents.map((distance, index) => (
         <span
           class="santa-gift"
+          aria-hidden="true"
           style={`--gift-x: ${distance}px; --gift-color: ${presentColors[index % presentColors.length]}; --throw-offset: calc(var(--santa-offset) + ${(index * .19).toFixed(2)}s)`}
         ></span>
       ))}
@@ -160,12 +163,49 @@ const presentColors = ['#bb414e', '#54866c', '#c6914f'];
 
   .santa-sprite,
   .santa-reaction,
-  .santa-empty {
+  .santa-empty,
+  .santa-tap-pose {
     position: absolute;
     inset: 0;
     background: url('/images/seasonal/pixel-santa.png?v=4') 0 0 / 800% 100% no-repeat;
     image-rendering: pixelated;
   }
+
+  .santa-tap {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    bottom: -4px;
+    width: 44px;
+    height: 44px;
+    transform: translateX(-50%);
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: #faedd3;
+    pointer-events: auto;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+
+  .santa-tap-pose {
+    visibility: hidden;
+    background-position-x: 42.8571%;
+  }
+
+  .santa-tap-pose::after {
+    position: absolute;
+    top: -6px;
+    right: 0;
+    content: '💢';
+    font-size: 9px;
+  }
+
+  .santa-walk[data-tap-jump] :is(.santa-sprite, .santa-reaction, .santa-empty) {
+    visibility: hidden;
+  }
+
+  .santa-walk[data-tap-jump] .santa-tap-pose { visibility: visible; }
 
   .santa-sprite {
     animation:
@@ -319,6 +359,28 @@ const presentColors = ['#bb414e', '#54866c', '#c6914f'];
   const scene = document.querySelector<HTMLElement>('.christmas-art');
   if (scene && document.documentElement.hasAttribute('data-christmas')) {
     mountChristmasArt(scene);
+    const santa = scene.closest('.christmas-hero')?.querySelector<HTMLElement>('.santa-walk');
+    const santaButton = santa?.querySelector<HTMLButtonElement>('.santa-tap');
+    const santaTapPose = santa?.querySelector<HTMLElement>('.santa-tap-pose');
+    if (santa && santaButton && santaTapPose) {
+      santaButton.hidden = false;
+      santaButton.addEventListener('click', () => {
+        if (santa.hasAttribute('data-tap-jump')) return;
+
+        santa.setAttribute('data-tap-jump', '');
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const frames = reduced ? [{ opacity: 1 }, { opacity: 1 }] : [
+          { transform: 'translateY(0)', easing: 'ease-out' },
+          { transform: 'translateY(-11px)', offset: .42, easing: 'ease-in' },
+          { transform: 'translateY(0)' },
+        ];
+        const jump = santaTapPose.animate(frames, { duration: 410 });
+        const finish = () => santa.removeAttribute('data-tap-jump');
+        jump.addEventListener('finish', finish, { once: true });
+        jump.addEventListener('cancel', finish, { once: true });
+      });
+    }
+
     const music = scene.querySelector('audio');
     const control = scene.querySelector<HTMLButtonElement>('.music-toggle');
     if (music && control) {
