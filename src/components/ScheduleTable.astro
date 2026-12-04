@@ -32,7 +32,8 @@ const timetableAlt = scheduleByDay.map(({ classes }, index) => {
 
   <!-- SCHEDULE TITLE -->
   <div class="schedule-heading">
-    <h1 id="schedule-title" lang="en">SCHEDULE</h1>
+    <h1 id="schedule-title" lang="en">DECEMBER SCHEDULE</h1>
+    <p class="schedule-period">(12.1~12.31)</p>
   </div>
 
 
@@ -118,6 +119,11 @@ const timetableAlt = scheduleByDay.map(({ classes }, index) => {
 
   </div>
 
+
+  <div class="schedule-monthly-notes">
+    <p>※ 1:1 개인 수업은 정규 수업 시간 외에 진행하며, 일정은 상담 후 조율합니다.</p>
+    <p>※ 12월 토요일은 외부 강의 및 교육 일정으로 정규 수업을 쉬어갑니다.</p>
+  </div>
 
   <!-- CLASS GUIDE -->
   <section
@@ -293,6 +299,25 @@ const timetableAlt = scheduleByDay.map(({ classes }, index) => {
   letter-spacing: .04em;
 }
 
+
+.schedule-period {
+  margin: 12px 0 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.schedule-monthly-notes {
+  display: grid;
+  gap: 6px;
+  margin-top: 28px;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.schedule-monthly-notes p {
+  margin: 0;
+}
 
 /* ========================================
    DESKTOP SCHEDULE
@@ -627,6 +652,10 @@ const timetableAlt = scheduleByDay.map(({ classes }, index) => {
       );
   }
 
+  .mobile-day:last-child {
+    border-bottom: 0;
+  }
+
   .mobile-day h2 {
     margin:
       5px
@@ -694,7 +723,8 @@ const timetableAlt = scheduleByDay.map(({ classes }, index) => {
       12px
       24px;
 
-    margin-top: 20px;
+    margin-top: 0;
+    border-top-width: 2px;
   }
 
 
