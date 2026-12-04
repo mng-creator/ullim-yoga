@@ -7,7 +7,13 @@ const message = {
 ---
 <section class="closing-info page-shell" aria-labelledby="closing-title">
   <div class="closing-copy">
-    <h2 id="closing-title">{message.title}</h2>
+    <h2 id="closing-title">
+      <span class="closing-title-default">{message.title}</span>
+      <span class="closing-title-christmas">
+        <span lang="en"><span class="christmas-greeting-red">Merry Christmas</span> &amp; <span class="christmas-greeting-green">Happy New Yoga!</span></span>
+        <span class="closing-christmas-caption">12월도 울림요가와 함께하세요.</span>
+      </span>
+    </h2>
     <div class="closing-details" data-promotion-only data-promotion-pending hidden>
       <p class="message-strip"><span>정식 오픈 혜택 · <span lang="en" data-promotion-period></span> 클래스 패스 <span lang="en" data-promotion-percent></span> 할인</span></p>
       <p class="message-strip"><span><span lang="en">2</span>인 이상 동반 등록 시 할인가에서 추가 <span lang="en">5%</span> 할인</span></p>
@@ -19,9 +25,8 @@ const message = {
     <section class="opening-hours" aria-labelledby="opening-hours-title">
       <h3 id="opening-hours-title">운영 안내</h3>
       <p>월–금 13:00–22:00</p>
-      <p>화·목 오전 요가 <span class="class-start-times">07:00 / 10:00</span></p>
       <p>토–일 15:00–19:00</p>
-      <p class="opening-hours-note">※ 공휴일은 휴무입니다. 화·목 오전과 토·일에는 예약된 수업 시간에 맞춰 문을 엽니다.</p>
+      <p class="opening-hours-note">※ 공휴일은 휴무입니다.</p>
     </section>
 
     <div class="closing-reservation">
@@ -35,6 +40,24 @@ const message = {
     --strip-pink: #f7ecee;
     --strip-sage: #dce2d3;
     padding-block: clamp(88px, 9vw, 144px) clamp(144px, 15vw, 224px);
+  }
+  .closing-title-christmas { display: none; }
+  :global(html[data-christmas]) .closing-title-default { display: none; }
+  :global(html[data-christmas]) .closing-title-christmas {
+    display: inline-block;
+    font-size: clamp(23px, 3.2vw, 43px);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  .christmas-greeting-red { color: #f28683; }
+  .christmas-greeting-green { color: #a9d6a5; }
+  .closing-christmas-caption {
+    display: block;
+    margin-top: 12px;
+    color: var(--color-muted);
+    font-family: var(--font-sans);
+    font-size: clamp(13px, 1.4vw, 17px);
+    line-height: 1.6;
   }
   .closing-copy { width: 100%; max-width: 1040px; margin-inline: auto; }
   h2 {
@@ -131,7 +154,6 @@ const message = {
   }
   .opening-hours h3 { margin: 0 0 8px; font-size: inherit; font-weight: 400; }
   .opening-hours p { margin: 0; }
-  .opening-hours .class-start-times { white-space: nowrap; }
   .opening-hours .opening-hours-note { margin-top: 8px; }
 
   .closing-reservation-trigger {
