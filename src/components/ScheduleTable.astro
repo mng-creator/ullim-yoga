@@ -2,29 +2,40 @@
 import { instagramUrl, naverBookingUrl } from '../data/contact';
 import { days, schedule } from '../data/schedule';
 
-const scheduleByDay = days.map((day) => ({
-  ...day,
-  classes: schedule
-    .filter((item) => item.day === day.key)
-    .sort((a, b) => a.time.localeCompare(b.time)),
-}));
-
-const isSoundBath = (className: string) =>
-  className === '사운드 배스';
-
-const endTime = (time: string, className: string) => {
+const toMinutes = (time: string) => {
   const [hour, minute] = time.split(':').map(Number);
-  const end = hour * 60 + minute + (isSoundBath(className) ? 30 : 60);
-  return [Math.floor(end / 60), end % 60]
-    .map((part) => String(part).padStart(2, '0')).join(':');
+  return hour * 60 + minute;
 };
 
+const formatTime = (minutes: number) =>
+  [Math.floor(minutes / 60), minutes % 60]
+    .map((part) => String(part).padStart(2, '0')).join(':');
+
+const classes = schedule.map((item) => {
+  const soundBath = item.className === '사운드 배스';
+  const start = toMinutes(item.time);
+  const end = start + (soundBath ? 30 : 60);
+  return { ...item, soundBath, start, end, endTime: formatTime(end) };
+});
+
+const scheduleByDay = days.map((day) => ({
+  ...day,
+  classes: classes
+    .filter((item) => item.day === day.key)
+    .sort((a, b) => a.start - b.start),
+}));
+
+const gridStart = Math.min(...classes.map((item) => item.start));
+const gridEnd = Math.max(...classes.map((item) => item.end));
+const gridSpan = gridEnd - gridStart;
+const position = (minutes: number) => `${((minutes - gridStart) / gridSpan) * 100}%`;
+const halfHours = Array.from(
+  { length: Math.floor(gridSpan / 30) + 1 },
+  (_, index) => gridStart + index * 30,
+);
+const ticks = [...new Set([...halfHours, ...classes.map((item) => item.start), gridEnd])]
+  .sort((a, b) => a - b);
 const dayNames = ['월', '화', '수', '목', '금', '토', '일'];
-const timetableAlt = scheduleByDay.map(({ classes }, index) => {
-  const times = classes.map(({ time, className }) =>
-    `${time}–${endTime(time, className)} ${className}`);
-  return `${dayNames[index]}요일 ${times.join(', ') || '수업 없음'}`;
-}).join('. ');
 
 ---
 
@@ -39,12 +50,34 @@ const timetableAlt = scheduleByDay.map(({ classes }, index) => {
 
   <!-- DESKTOP SCHEDULE -->
   <div class="schedule-desktop">
-    <img
-      src="/images/ullim-yoga-timetable.png"
-      alt={`울림요가 주간 시간표. ${timetableAlt}.`}
-      width="3072"
-      height="1408"
-    />
+    <div class="desktop-days" aria-hidden="true" lang="en">
+      <span>TIME</span>
+      {scheduleByDay.map((day) => <span>{day.label}</span>)}
+    </div>
+    <div class="desktop-timetable" style={`--schedule-span: ${gridSpan}`}>
+      <div class="desktop-rules" aria-hidden="true">
+        {ticks.map((tick) => (
+          <div class="desktop-tick" style={`--tick: ${position(tick)}`}>
+            <span>{formatTime(tick)}</span>
+          </div>
+        ))}
+      </div>
+      <div class="desktop-columns">
+        {scheduleByDay.map((day, index) => (
+          <section class="desktop-day" aria-label={`${dayNames[index]}요일`}>
+            {day.classes.length ? day.classes.map((item) => (
+              <div
+                class:list={['desktop-class', 'class-pill', item.soundBath ? 'sound-bath' : 'yoga']}
+                style={`--start: ${position(item.start)}; --end: ${position(item.end)}`}
+              >
+                <span>{item.className}</span>
+                <span class="desktop-time"><time datetime={item.time}>{item.time}</time>–<time datetime={item.endTime}>{item.endTime}</time></span>
+              </div>
+            )) : <span class="sr-only">수업 없음</span>}
+          </section>
+        ))}
+      </div>
+    </div>
   </div>
 
   <!-- MOBILE SCHEDULE -->
@@ -63,13 +96,13 @@ const timetableAlt = scheduleByDay.map(({ classes }, index) => {
               <div class="mobile-class">
 
                 <div>
-                  <time datetime={item.time}>{item.time}</time>–<time datetime={endTime(item.time, item.className)}>{endTime(item.time, item.className)}</time>
+                  <time datetime={item.time}>{item.time}</time>–<time datetime={item.endTime}>{item.endTime}</time>
                 </div>
 
                 <span
                   class:list={[
                     'class-pill',
-                    isSoundBath(item.className)
+                    item.soundBath
                       ? 'sound-bath'
                       : 'yoga',
                   ]}
@@ -305,10 +338,74 @@ const timetableAlt = scheduleByDay.map(({ classes }, index) => {
    DESKTOP SCHEDULE
 ======================================== */
 
-.schedule-desktop img {
-  display: block;
-  width: 100%;
-  height: auto;
+.schedule-desktop {
+  container-type: inline-size;
+  --time-column: clamp(52px, 7vw, 112px);
+  --day-gap: clamp(4px, 1vw, 16px);
+  --minute-height: clamp(2.2px, .25vw, 2.72px);
+}
+
+.desktop-days,
+.desktop-columns {
+  display: grid;
+  grid-template-columns: var(--time-column) repeat(7, minmax(0, 1fr));
+  column-gap: var(--day-gap);
+}
+
+.desktop-days {
+  padding-block: 0 20px;
+  border-bottom: 2px solid currentColor;
+  font-size: 13px;
+  letter-spacing: .07em;
+  text-align: center;
+}
+
+.desktop-days > :first-child { text-align: left; }
+
+.desktop-timetable {
+  position: relative;
+  margin-block: 27px 26px;
+  height: calc(var(--schedule-span) * var(--minute-height));
+}
+
+.desktop-rules, .desktop-columns {
+  position: absolute;
+  inset: 0;
+}
+
+.desktop-tick {
+  position: absolute;
+  inset: var(--tick) 0 auto var(--time-column);
+  border-top: 1px solid color-mix(in srgb, currentColor 27%, transparent);
+}
+
+.desktop-tick span {
+  position: absolute;
+  left: calc(-1 * var(--time-column));
+  top: 0;
+  transform: translateY(-50%);
+  color: var(--color-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.desktop-columns::before { content: ''; }
+.desktop-day { position: relative; }
+
+.desktop-day .desktop-class {
+  position: absolute;
+  inset: var(--start) 0 calc(100% - var(--end));
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+  flex-direction: column;
+  gap: 5px;
+  font-size: clamp(11px, 1.66cqw, 15px);
+}
+
+.desktop-time {
+  font-size: clamp(9px, 1.34cqw, 12px);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ========================================
@@ -353,14 +450,14 @@ const timetableAlt = scheduleByDay.map(({ classes }, index) => {
 ======================================== */
 
 .schedule-legend {
-  display: none;
+  display: flex;
   align-items: center;
   gap: 28px;
 
   /* 시간표와 범례 사이 구분선 */
-  margin-top: 28px;
+  margin-top: 0;
   padding-top: 28px;
-  border-top: 1px solid currentColor;
+  border-top: 2px solid currentColor;
 
   font-family: var(--font-body);
   font-size: 12px;

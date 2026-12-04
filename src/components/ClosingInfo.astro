@@ -10,7 +10,7 @@ const message = {
     <h2 id="closing-title">
       <span class="closing-title-default">{message.title}</span>
       <span class="closing-title-christmas">
-        <span lang="en"><span class="christmas-greeting-red">Merry Christmas</span><br /><span class="christmas-greeting-green">Happy New Yoga!</span></span>
+        <img class="christmas-greeting-art" src="/svg/merryxmas_happynewYoga.svg" alt="Merry Christmas. Happy New Yoga!" lang="en" width="254" height="71" loading="lazy" />
         <span class="closing-christmas-caption">12월도 울림요가와 함께하세요.</span>
       </span>
     </h2>
@@ -62,8 +62,12 @@ const message = {
     line-height: 1.4;
     text-wrap: balance;
   }
-  .christmas-greeting-red { color: #f28683; }
-  .christmas-greeting-green { color: #a9d6a5; }
+  .christmas-greeting-art {
+    width: clamp(230px, 40vw, 420px);
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
   .closing-christmas-caption {
     display: block;
     margin-top: 12px;
