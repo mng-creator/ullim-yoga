@@ -1,0 +1,154 @@
+---
+import { periodPassCampaign } from '../lib/period-pass.js';
+---
+
+<dialog id="period-pass-popup" aria-label="연말 한정 기간권 출시 안내">
+  <a class="campaign-poster" href={periodPassCampaign.link}>
+    <img
+      data-src={periodPassCampaign.image}
+      width="1229"
+      height="1536"
+      alt="연말 한정 기간권 출시, 12월 18일부터 31일까지. 기간권 가격과 이용 안내 보기"
+    />
+  </a>
+  <div class="popup-actions">
+    <button type="button" data-hide-today>오늘 하루 그만 보기</button>
+    <button type="button" data-close autofocus>닫기</button>
+  </div>
+</dialog>
+
+<style>
+  dialog {
+    width: min(400px, calc(100vw - 48px));
+    max-height: calc(100dvh - 48px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: 0 12px 36px rgb(0 0 0 / .25);
+    overflow-y: auto;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / .52);
+  }
+
+  :global(html:has(#period-pass-popup[open])) {
+    overflow: hidden;
+  }
+
+  .campaign-poster {
+    display: block;
+  }
+
+  .campaign-poster img {
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 100px);
+    object-fit: contain;
+  }
+
+  .popup-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    min-height: 44px;
+    align-items: stretch;
+    border-top: 1px solid currentColor;
+  }
+
+  .popup-actions button {
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .popup-actions button + button {
+    min-width: 72px;
+    border-left: 1px solid currentColor;
+  }
+
+  .popup-actions :focus-visible,
+  .campaign-poster:focus-visible {
+    outline-offset: -4px;
+  }
+</style>
+
+<script>
+  import { isPeriodPassCampaignActive, kstDateKey, watchPeriodPassCampaign } from '../lib/period-pass.js';
+
+  const dialog = document.querySelector<HTMLDialogElement>('#period-pass-popup');
+  const poster = dialog?.querySelector<HTMLImageElement>('img');
+  if (dialog && poster) {
+    const todayKey = 'ullim-period-pass-dec-2026-hidden-day';
+    const sessionKey = 'ullim-period-pass-dec-2026-closed';
+    let dismissed = false;
+    let hiddenDay: string | null = null;
+    let loading = false;
+
+    const readStorage = (storage: 'localStorage' | 'sessionStorage', key: string) => {
+      try { return window[storage].getItem(key); } catch { return null; }
+    };
+
+    const writeStorage = (storage: 'localStorage' | 'sessionStorage', key: string, value: string) => {
+      try { window[storage].setItem(key, value); } catch { /* Storage may be disabled. */ }
+    };
+
+    const shouldShow = (now = Date.now()) =>
+      isPeriodPassCampaignActive(now) &&
+      !dismissed &&
+      hiddenDay !== kstDateKey(now) &&
+      readStorage('localStorage', todayKey) !== kstDateKey(now) &&
+      readStorage('sessionStorage', sessionKey) !== '1';
+
+    const closeForSession = () => {
+      dismissed = true;
+      writeStorage('sessionStorage', sessionKey, '1');
+      if (dialog.open) dialog.close();
+    };
+
+    dialog.querySelector('[data-hide-today]')?.addEventListener('click', () => {
+      // Daily dismissal expires at the next Korean midnight, even in this tab.
+      hiddenDay = kstDateKey();
+      writeStorage('localStorage', todayKey, hiddenDay);
+      if (dialog.open) dialog.close();
+    });
+    dialog.querySelector('[data-close]')?.addEventListener('click', closeForSession);
+    dialog.querySelector('.campaign-poster')?.addEventListener('click', closeForSession);
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeForSession();
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) {
+        const bounds = dialog.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right ||
+            event.clientY < bounds.top || event.clientY > bounds.bottom) closeForSession();
+      }
+    });
+
+    watchPeriodPassCampaign(async (active, now) => {
+      if (!active || !shouldShow(now)) {
+        if (dialog.open) dialog.close();
+        return;
+      }
+      if (dialog.open || loading) return;
+      loading = true;
+      try {
+        if (!poster.hasAttribute('src') && poster.dataset.src) poster.src = poster.dataset.src;
+        await poster.decode();
+        if (shouldShow() && !dialog.open) dialog.showModal();
+      } catch {
+        // An unavailable poster should not block access to the site.
+      } finally {
+        loading = false;
+      }
+    });
+  }
+</script>

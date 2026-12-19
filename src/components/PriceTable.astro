@@ -2,6 +2,7 @@
 import { instagramUrl, naverBookingUrl } from '../data/contact';
 import PromotionRuntime from './PromotionRuntime.astro';
 import { regularPrices } from '../lib/promotion.js';
+import { periodPasses, periodPassCampaign } from '../lib/period-pass.js';
 ---
 <section class="price-section" aria-labelledby="price-title">
   <div class="price-card" data-promotion-pending>
@@ -33,7 +34,8 @@ import { regularPrices } from '../lib/promotion.js';
       class="price-category"
       aria-labelledby="price-yoga-title"
     >
-      <h2 id="price-yoga-title" lang="en">YOGA</h2>
+      <h2 id="price-yoga-title"><span lang="en">CLASS PASS</span><span class="pass-category-ko"> · 횟수권</span></h2>
+      <p class="pass-value"><strong>유연한 수련을 원하는 분께</strong><br />정해진 이용 기간 내에 개인의 일정에 맞춰 자유롭게 횟수를 사용하는 이용권입니다.</p>
 
       <div class="price-list">
 
@@ -76,6 +78,29 @@ import { regularPrices } from '../lib/promotion.js';
         </div>
 
       </div>
+    </section>
+
+
+    <!-- PERIOD PASS — evergreen product, seasonal campaign copy -->
+    <section
+      id="period-pass"
+      class="price-category period-pass"
+      aria-labelledby="price-period-title"
+    >
+      <p class="period-campaign-label" data-period-campaign hidden>{periodPassCampaign.label}</p>
+      <h2 id="price-period-title"><span lang="en">PERIOD PASS</span><span class="pass-category-ko"> · 기간권</span></h2>
+      <p class="pass-value"><strong>규칙적인 수련을 원하는 분께</strong><br />정해진 기간 동안 매주 2회 또는 3회씩 꾸준히 수련하며, 보다 합리적인 가격으로 이용할 수 있는 이용권입니다.</p>
+
+      <div class="price-list">
+        {periodPasses.map((pass) => (
+          <div class:list={['price-row', 'period-row', { 'period-group-start': pass.weeks === 12 && pass.weekly === 2 }]}>
+            <div class="period-length">{pass.weekly === 2 ? `${pass.weeks}주` : <span class="sr-only">{pass.weeks}주</span>}</div>
+            <div class="period-frequency">주 {pass.weekly}회 · 총 {pass.weeks * pass.weekly}회</div>
+            <div class="final-price" lang="en">₩{pass.price.toLocaleString('en-US')}</div>
+          </div>
+        ))}
+      </div>
+      <p class="period-usage">※ 매주 제공되는 이용 횟수는 해당 주에만 사용할 수 있으며, 미사용 횟수는 다음 주로 이월되지 않습니다.</p>
     </section>
 
 
@@ -527,5 +552,81 @@ import { regularPrices } from '../lib/promotion.js';
       font-size: 11px;
     }
   }
+
+  /* PRODUCT TYPES — retain existing fonts, rules and price alignment */
+  .pass-category-ko {
+    font-size: .8em;
+    font-weight: 500;
+    letter-spacing: -.02em;
+  }
+
+  .pass-value,
+  .period-usage,
+  .period-campaign-label {
+    margin: 0 0 16px;
+    font-size: 12px;
+    line-height: 1.75;
+    font-weight: 400;
+    letter-spacing: -.02em;
+    word-break: keep-all;
+  }
+
+  .pass-value strong { font-weight: 600; }
+
+  .period-campaign-label {
+    color: #9B292D;
+    margin-bottom: 8px;
+  }
+
+  :global(html[data-theme='night']) .period-campaign-label {
+    color: #F5A3A3;
+  }
+
+  .period-campaign-label[hidden] { display: none; }
+
+  .period-row {
+    grid-template-columns: 64px minmax(0, 1fr) 112px;
+  }
+
+  .period-frequency {
+    white-space: nowrap;
+    letter-spacing: -.02em;
+  }
+
+  .period-group-start {
+    margin-top: 8px;
+  }
+
+  .period-usage {
+    margin: 16px 0 0;
+  }
+
+  @media (max-width: 700px) {
+    .pass-value, .period-usage, .period-campaign-label {
+      font-size: 12px;
+    }
+    .period-row {
+      grid-template-columns: 48px minmax(0, 1fr) 86px;
+      column-gap: 7px;
+    }
+    .period-pass h2, .price-category:has(.pass-value) h2 {
+      margin-bottom: 14px;
+    }
+  }
+
+  @media (max-width: 390px) {
+    .period-row {
+      grid-template-columns: 42px minmax(0, 1fr) 80px;
+      column-gap: 5px;
+    }
+  }
 </style>
 <PromotionRuntime />
+<script>
+  import { watchPeriodPassCampaign } from '../lib/period-pass.js';
+  watchPeriodPassCampaign((active) => {
+    document.querySelectorAll<HTMLElement>('[data-period-campaign]').forEach((label) => {
+      label.hidden = !active;
+    });
+  });
+</script>
